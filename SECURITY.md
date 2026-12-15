@@ -2,7 +2,7 @@
 
 ## Alcance
 
-Universal Bot Framework 0.1.x es un proyecto de laboratorio para uso local. No ha pasado una auditoría de seguridad.
+Universal Bot Framework 0.2.x es un proyecto de laboratorio para uso local. No ha pasado una auditoría de seguridad.
 
 ## Modelo actual
 

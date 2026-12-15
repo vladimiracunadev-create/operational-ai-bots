@@ -2,14 +2,14 @@
 
 # 🤖 Universal Bot Framework
 
-### Automatiza jobs, eventos y acciones en tu propio equipo, con cada paso auditable
+### Laboratorio de bots de amplio rango: jobs, eventos y acciones en tu propio equipo, con cada paso auditable
 
-Motor local inspirado en los Jobs de SQL Server Agent: bots declarados en JSON, cola persistente en SQLite
+Un solo motor para construir, ejecutar y estudiar bots programados, reactivos y operados a mano. Inspirado en los Jobs de SQL Server Agent: bots declarados en JSON, cola persistente en SQLite
 y trazabilidad de punta a punta. **Sin IA, sin Internet, sin Docker y sin servicios de pago.**
 
 [![CI](https://github.com/vladimiracunadev-create/universal-bot-framework/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vladimiracunadev-create/universal-bot-framework/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.1.0-8957e5?logo=github)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.0-8957e5?logo=github)](CHANGELOG.md)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Sin dependencias](https://img.shields.io/badge/dependencias-0-2da44e)](pyproject.toml)
 [![Madurez](https://img.shields.io/badge/madurez-laboratorio-bf8700)](ROADMAP.md)
@@ -39,6 +39,7 @@ uv run python -m ubf demo
 | Seguir una cadena de eventos | `uv run python -m ubf trace ID_DE_CORRELACION` |
 | Usar el panel en `http://127.0.0.1:8765` | `uv run python -m ubf serve` |
 | Correr sin interfaz | `uv run python -m ubf daemon` |
+| Ver las ejecuciones que fallaron (DLQ) | `uv run python -m ubf dlq list` |
 | Correr las pruebas | `uv run python -m unittest discover -s tests -v` |
 
 La demo simula un pedido confirmado: registra dos eventos relacionados, activa dos bots, ejecuta cinco acciones y escribe dos archivos JSON. No envía correos ni llama servicios externos. Instalación por sistema, webhook y operación diaria: [INSTALL](INSTALL.md).
@@ -47,7 +48,7 @@ La demo simula un pedido confirmado: registra dos eventos relacionados, activa d
 
 ```mermaid
 flowchart TD
-  A[⌨️ CLI · 🌐 webhook · 📄 archivo · ⏱️ intervalo] --> B[Captura y validación]
+  A[⌨️ CLI · 🌐 webhook · 📄 archivo · ⏱️ intervalo · 📅 cron] --> B[Captura y validación]
   B --> C[(Eventos en SQLite)]
   C --> D[Reglas y filtros]
   D --> E[(Cola de ejecuciones)]
@@ -61,22 +62,25 @@ flowchart TD
 
 - **Declarativo:** los bots se definen en [`config/bots.json`](config/bots.json). No se ejecuta código ni comandos recibidos.
 - **Persistente:** cola y estado en SQLite, reintentos, recuperación de lease vencido y checkpoints por acción.
+- **Controlable:** timeout por intento, cancelación en curso y cola de fallidos (DLQ) con reencolado.
 - **Trazable:** cada evento lleva correlación y padre causal, con límite de profundidad para cortar ciclos.
 
 ## 📦 Qué incluye
 
 | Área | Implementado |
 |---|---|
-| Disparadores | Manual, intervalos, eventos por CLI o webhook local, archivos JSON |
+| Disparadores | Manual, intervalos, cron con zona horaria y política de misfire, eventos por CLI o webhook local, archivos JSON |
 | Filtros | Igualdad exacta de campos de primer nivel |
-| Acciones | `log`, `write_json`, `emit` con campos heredados |
-| Control | Pausar, reactivar, cancelar en cola, deduplicación por ID de evento |
+| Acciones | `log`, `write_json`, `emit` con campos heredados, `wait` cooperativa |
+| Resiliencia | Reintentos con backoff y jitter, timeouts, heartbeat de lease, DLQ |
+| Control | Pausar, reactivar, cancelar en cola o en curso, deduplicación por ID de evento |
 | Interfaces | CLI operativa y panel web de solo lectura |
 
 ## ⚠️ Límites honestos
 
-- **Es una base de laboratorio**, no un servicio de producción ni de alta disponibilidad.
-- **No tiene conectores reales** de SQL Server, correo, redes sociales, IA ni RPA. Tampoco cron calendario ni editor gráfico.
+- **Es un laboratorio**: todavía no es un servicio de producción ni de alta disponibilidad.
+- **Timeout y cancelación son cooperativos**: se revisan entre acciones y durante `wait`; no matan una acción a la mitad.
+- **No tiene conectores reales** de SQL Server, correo, redes sociales, IA ni RPA. Tampoco editor gráfico.
 - **No promete exactamente una vez** para efectos externos.
 - **El panel y `/api/status` no piden autenticación.** Es para loopback; no lo expongas a una red.
 - **Los payloads se guardan sin cifrar** y no hay retención automática. Usa solo datos de prueba.

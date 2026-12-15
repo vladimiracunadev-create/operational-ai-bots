@@ -54,6 +54,37 @@ python -m ubf status
 - Para cancelar un job en cola: `python -m ubf cancel ID_EJECUCION`.
 - Pausar evita nuevos disparos y el consumo de trabajos en cola. No interrumpe una acción en curso ni reproduce eventos recibidos durante la pausa.
 
+## Cron, timeouts y DLQ
+
+[`examples/bots-v02.json`](examples/bots-v02.json) trae tres bots para probarlos:
+
+```sh
+python -m ubf --config examples/bots-v02.json run tarea-lenta
+python -m ubf --config examples/bots-v02.json work
+```
+
+Mientras corre (30 segundos), desde otra terminal obtén su `id` con `status` y ejecuta `cancel ID_EJECUCION`.
+
+Campos disponibles en la definición de un bot:
+
+| Campo | Ejemplo | Por defecto |
+|---|---|---|
+| Disparador cron | `{"type":"cron","expr":"0 9 * * 1-5","timezone":"America/Santiago"}` | `timezone`: `UTC` |
+| `misfire` (en el cron) | `"fire_once"` recupera con una ejecución; `"skip"` omite si el atraso supera `grace_seconds` | `fire_once`, 120 s |
+| `timeout_seconds` | `30` | Sin límite |
+| `retry` | `{"max_attempts":5,"delay_seconds":2,"backoff":2,"max_delay_seconds":60,"jitter":0.2}` | 1 intento, 5 s, `backoff` 1, `jitter` 0 |
+| Acción `wait` | `{"type":"wait","seconds":10}` | — |
+
+Las expresiones cron tienen 5 campos numéricos (`*`, listas, rangos y pasos). En Windows, las zonas distintas de `UTC` pueden requerir el paquete `tzdata`.
+
+Ejecuciones que agotaron sus intentos:
+
+```sh
+python -m ubf dlq list
+python -m ubf dlq retry ID_EJECUCION
+python -m ubf dlq discard ID_EJECUCION
+```
+
 ## Webhook local
 
 Sin token, el POST queda deshabilitado.

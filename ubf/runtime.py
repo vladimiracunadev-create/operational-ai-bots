@@ -3,6 +3,8 @@ Los bots son declarativos; ningún dato recibido se evalúa como código.
 """
 import hashlib
 import json
+import math
+import random
 import re
 import sqlite3
 import time
@@ -10,9 +12,22 @@ import uuid
 from pathlib import Path
 from contextlib import contextmanager
 
+from .cron import Cron
+
 IDENT = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$")
 MAX_DEPTH = 8
 MAX_PAYLOAD = 65536
+LEASE_SECONDS = 60
+HEARTBEAT_SLICE = 0.5
+
+class Cancelled(Exception):
+    """El operador pidió cancelar la ejecución."""
+
+class RunTimeout(Exception):
+    """El intento superó timeout_seconds."""
+
+def number(value, low, high):
+    return type(value) in (int, float) and math.isfinite(value) and low <= value <= high
 
 def uid():
     return uuid.uuid4().hex
@@ -45,11 +60,18 @@ def load_bots(path):
             raise ValueError("Se requieren disparadores y acciones")
         if len(actions) > 32 or len(triggers) > 16: raise ValueError("Demasiadas acciones o disparadores")
         if sum(t['type']=='interval' for t in triggers)>1: raise ValueError("Un intervalo por bot")
+        if sum(t['type']=='cron' for t in triggers)>1: raise ValueError("Un cron por bot")
+        timeout=bot.get('timeout_seconds')
+        if timeout is not None and not number(timeout,1,86400): raise ValueError("timeout_seconds inválido")
         for t in triggers:
             if t['type']=='event':
                 ident(t['event']); payload_check(t.get('where', {}))
             elif t['type']=='interval':
                 if type(t['seconds']) is not int or not 1<=t['seconds']<=31536000: raise ValueError("Intervalo inválido")
+            elif t['type']=='cron':
+                Cron(t['expr'], t.get('timezone','UTC')).next_after(time.time())
+                if t.get('misfire','fire_once') not in ('fire_once','skip'): raise ValueError("misfire debe ser fire_once o skip")
+                if not number(t.get('grace_seconds',120),1,86400): raise ValueError("grace_seconds inválido")
             elif t['type']!='manual': raise ValueError("Disparador no soportado")
         for a in actions:
             if a['type']=='write_json': ident(a['name'])
@@ -60,9 +82,12 @@ def load_bots(path):
                 for dst,src in mapping.items(): ident(dst); ident(src)
             elif a['type']=='log':
                 if not isinstance(a['message'], str) or len(a['message'])>1000: raise ValueError("Mensaje inválido")
+            elif a['type']=='wait':
+                if not number(a['seconds'],0,3600): raise ValueError("Espera inválida")
             else: raise ValueError("Acción no soportada")
         retry=bot.get('retry', {}); m=retry.get('max_attempts', 1); d=retry.get('delay_seconds', 5)
         if type(m) is not int or not 1<=m<=10 or type(d) is not int or not 1<=d<=86400: raise ValueError("Política de reintento inválida")
+        if not number(retry.get('backoff',1),1,10) or not number(retry.get('jitter',0),0,1) or not number(retry.get('max_delay_seconds',86400),1,86400): raise ValueError("Política de reintento inválida")
     return {b['id']:b for b in bots}
 
 SCHEMA = '''
@@ -73,6 +98,7 @@ CREATE INDEX IF NOT EXISTS runs_pending ON runs(status,available);
 CREATE TABLE IF NOT EXISTS steps(run_id TEXT NOT NULL REFERENCES runs(id), idx INTEGER NOT NULL, action TEXT NOT NULL, result TEXT NOT NULL, completed REAL NOT NULL, PRIMARY KEY(run_id,idx));
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, ts REAL NOT NULL, run_id TEXT, event_id TEXT, kind TEXT NOT NULL, detail TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS schedules(bot_id TEXT PRIMARY KEY, seconds INTEGER NOT NULL, next_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS cron_schedules(bot_id TEXT PRIMARY KEY, spec TEXT NOT NULL, next_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS controls(bot_id TEXT PRIMARY KEY, enabled INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS captured_files(path TEXT NOT NULL, digest TEXT NOT NULL, PRIMARY KEY(path,digest));
 '''
@@ -82,13 +108,19 @@ class Runtime:
         self.root=Path(root).resolve(); self.root.mkdir(parents=True,exist_ok=True)
         self.artifacts=self.root/'artifacts'; self.artifacts.mkdir(exist_ok=True)
         self.inbox=self.root/'inbox'; self.inbox.mkdir(exist_ok=True)
-        self.bots=load_bots(config); self.clock=clock
+        self.bots=load_bots(config); self.clock=clock; self.sleep=time.sleep; self.random=random.random
         self.db=sqlite3.connect(self.root/'runtime.db',timeout=15,isolation_level=None)
         self.db.row_factory=sqlite3.Row
         self.db.execute('PRAGMA foreign_keys=ON'); self.db.execute('PRAGMA journal_mode=WAL'); self.db.executescript(SCHEMA)
         with self.tx():
+            # Migración desde 0.1: la columna se agrega dentro de la transacción, segura con varios procesos.
+            if 'cancel_requested' not in [c['name'] for c in self.db.execute('PRAGMA table_info(runs)')]:
+                self.db.execute('ALTER TABLE runs ADD COLUMN cancel_requested INTEGER NOT NULL DEFAULT 0')
             for b in self.bots.values():
                 for t in b['triggers']:
+                    if t['type']=='cron':
+                        tz=t.get('timezone','UTC'); spec=dump([t['expr'],tz])
+                        self.db.execute('INSERT INTO cron_schedules VALUES(?,?,?) ON CONFLICT(bot_id) DO UPDATE SET next_at=CASE WHEN spec!=excluded.spec THEN excluded.next_at ELSE next_at END, spec=excluded.spec',(b['id'],spec,Cron(t['expr'],tz).next_after(self.clock())))
                     if t['type']=='interval':
                         self.db.execute('INSERT INTO schedules VALUES(?,?,?) ON CONFLICT(bot_id) DO UPDATE SET next_at=CASE WHEN seconds!=excluded.seconds THEN excluded.next_at ELSE next_at END, seconds=excluded.seconds',(b['id'],t['seconds'],self.clock()+t['seconds']))
     def close(self): self.db.close()
@@ -154,6 +186,17 @@ class Runtime:
                 self.db.execute('UPDATE schedules SET next_at=? WHERE bot_id=?',(next_at,b['id']))
                 if self.enabled(b):
                     self._event('job.interval',{'scheduled_at':row['next_at']},'scheduler',target=b['id']); count+=1
+            for row in self.db.execute('SELECT * FROM cron_schedules WHERE next_at<=?',(now,)).fetchall():
+                b=self.bots.get(row['bot_id'])
+                t=next((t for t in b['triggers'] if t['type']=='cron'),None) if b else None
+                if not t: continue
+                cron=Cron(t['expr'],t.get('timezone','UTC'))
+                self.db.execute('UPDATE cron_schedules SET next_at=? WHERE bot_id=?',(cron.next_after(now),b['id']))
+                if not self.enabled(b): continue
+                late=now-row['next_at']
+                if t.get('misfire','fire_once')=='skip' and late>t.get('grace_seconds',120):
+                    self.audit('schedule.misfired',{'bot':b['id'],'scheduled_at':row['next_at']}); continue
+                self._event('job.cron',{'scheduled_at':row['next_at']},'scheduler',target=b['id']); count+=1
         return count
     def scan_inbox(self):
         """Captura archivos JSON locales sin seguir enlaces ni ejecutar su contenido."""
@@ -177,16 +220,30 @@ class Runtime:
             # Un fallo de proceso consume el intento; expirar un lease nunca deja un job bloqueado indefinidamente.
             for r in self.db.execute("SELECT * FROM runs WHERE status='running' AND lease_until<=?",(now,)).fetchall():
                 max_a=json.loads(r['definition']).get('retry',{}).get('max_attempts',1)
-                st='failed' if r['attempts']>=max_a else 'queued'
+                st='cancelled' if r['cancel_requested'] else 'failed' if r['attempts']>=max_a else 'queued'
                 self.db.execute('UPDATE runs SET status=?,available=?,owner=NULL,lease_until=NULL,error=?,updated=? WHERE id=?',(st,now,'Lease expirado',now,r['id']))
                 self.audit('run.lease_expired',{'status':st},r['id'],r['event_id'])
             for r in self.db.execute("SELECT * FROM runs WHERE status='queued' AND available<=? ORDER BY created,id",(now,)).fetchall():
                 b=self.bots.get(r['bot_id'])
                 if not b or not self.enabled(b): continue
-                owner=uid(); self.db.execute("UPDATE runs SET status='running', attempts=attempts+1, owner=?,lease_until=?,updated=? WHERE id=?",(owner,now+60,now,r['id']))
+                owner=uid(); self.db.execute("UPDATE runs SET status='running', attempts=attempts+1, owner=?,lease_until=?,updated=? WHERE id=?",(owner,now+LEASE_SECONDS,now,r['id']))
                 self.audit('run.started',{'attempt':r['attempts']+1},r['id'],r['event_id'])
                 return dict(self.db.execute('SELECT * FROM runs WHERE id=?',(r['id'],)).fetchone())
         return None
+    def _heartbeat(self,run,deadline):
+        """Renueva el lease y corta el intento si hay cancelación pedida o se agotó el tiempo."""
+        with self.tx():
+            row=self.db.execute('SELECT owner,status,cancel_requested FROM runs WHERE id=?',(run['id'],)).fetchone()
+            if row['owner']!=run['owner'] or row['status']!='running': raise RuntimeError('Lease perdido')
+            if row['cancel_requested']: raise Cancelled('Cancelada por el operador')
+            if deadline is not None and self.clock()>=deadline: raise RunTimeout('Tiempo máximo del intento agotado')
+            self.db.execute('UPDATE runs SET lease_until=? WHERE id=?',(self.clock()+LEASE_SECONDS,run['id']))
+    def _wait(self,run,idx,seconds,deadline):
+        if self.db.execute('SELECT 1 FROM steps WHERE run_id=? AND idx=?',(run['id'],idx)).fetchone(): return
+        end=self.clock()+seconds
+        while (left:=end-self.clock())>0:
+            self.sleep(min(left,HEARTBEAT_SLICE))
+            self._heartbeat(run,deadline)
     def _action(self,run,idx,action,event):
         # Transacción por acción; escritura de archivo usa nombre estable y replace atómico.
         with self.tx():
@@ -195,6 +252,7 @@ class Runtime:
             if self.db.execute('SELECT 1 FROM steps WHERE run_id=? AND idx=?',(run['id'],idx)).fetchone(): return
             kind=action['type']
             if kind=='log': result={'message':action['message']}
+            elif kind=='wait': result={'seconds':action['seconds']}
             elif kind=='write_json':
                 name=f"{run['id']}-{idx}-{action['name']}.json"; path=self.artifacts/name; tmp=self.artifacts/(name+'.'+uid()+'.tmp')
                 tmp.write_text(dump({'run_id':run['id'],'bot':run['bot_id'],'event':event}),encoding='utf-8'); tmp.replace(path)
@@ -207,7 +265,7 @@ class Runtime:
                 result={'event_id':self._event(action['event'],out,'bot',event_id=eid,parent_id=event['id'])}
             else: raise ValueError('Acción desconocida')
             self.db.execute('INSERT INTO steps VALUES(?,?,?,?,?)',(run['id'],idx,kind,dump(result),self.clock()))
-            self.db.execute('UPDATE runs SET lease_until=?,updated=? WHERE id=?',(self.clock()+60,self.clock(),run['id']))
+            self.db.execute('UPDATE runs SET lease_until=?,updated=? WHERE id=?',(self.clock()+LEASE_SECONDS,self.clock(),run['id']))
             self.audit('step.completed',{'idx':idx,'action':kind,'result':result},run['id'],event['id'])
     def work(self,limit=100):
         if not 1<=limit<=10000: raise ValueError('Límite inválido')
@@ -217,23 +275,53 @@ class Runtime:
             if not run: break
             count+=1; b=json.loads(run['definition']); event=dict(self.db.execute('SELECT * FROM events WHERE id=?',(run['event_id'],)).fetchone()); event['payload']=json.loads(event['payload'])
             try:
-                for idx,a in enumerate(b['actions']): self._action(run,idx,a,event)
+                timeout=b.get('timeout_seconds'); deadline=None if timeout is None else self.clock()+timeout
+                for idx,a in enumerate(b['actions']):
+                    self._heartbeat(run,deadline)
+                    if a['type']=='wait': self._wait(run,idx,a['seconds'],deadline)
+                    self._action(run,idx,a,event)
                 with self.tx():
                     if self.db.execute("UPDATE runs SET status='succeeded',owner=NULL,lease_until=NULL,error=NULL,updated=? WHERE id=? AND owner=?",(self.clock(),run['id'],run['owner'])).rowcount:
                         self.audit('run.succeeded',{},run['id'],event['id'])
-            except Exception as e:
-                retry=b.get('retry',{}); st='queued' if run['attempts']<retry.get('max_attempts',1) else 'failed'; delay=retry.get('delay_seconds',5)
+            except Cancelled:
                 with self.tx():
+                    if self.db.execute("UPDATE runs SET status='cancelled',owner=NULL,lease_until=NULL,error=NULL,updated=? WHERE id=? AND owner=?",(self.clock(),run['id'],run['owner'])).rowcount:
+                        self.audit('run.cancelled',{},run['id'],event['id'])
+            except Exception as e:
+                retry=b.get('retry',{}); delay=self.retry_delay(retry,run['attempts'])
+                with self.tx():
+                    row=self.db.execute('SELECT cancel_requested FROM runs WHERE id=?',(run['id'],)).fetchone()
+                    st='cancelled' if row['cancel_requested'] else 'queued' if run['attempts']<retry.get('max_attempts',1) else 'failed'
+
                     if self.db.execute('UPDATE runs SET status=?,available=?,owner=NULL,lease_until=NULL,error=?,updated=? WHERE id=? AND owner=?',(st,self.clock()+delay,str(e),self.clock(),run['id'],run['owner'])).rowcount:
                         self.audit('run.error',{'status':st,'error':str(e)},run['id'],event['id'])
         return count
+    def retry_delay(self,retry,attempt):
+        delay=min(retry.get('delay_seconds',5)*retry.get('backoff',1)**(attempt-1),retry.get('max_delay_seconds',86400))
+        return delay*(1-retry.get('jitter',0)*self.random())
     def cancel(self,rid):
+        """Cancela de inmediato si está en cola; si está corriendo, deja la solicitud para el worker."""
         with self.tx():
-            if not self.db.execute("UPDATE runs SET status='cancelled',updated=? WHERE id=? AND status='queued'",(self.clock(),rid)).rowcount: raise ValueError('Solo se cancelan ejecuciones en cola')
-            self.audit('run.cancelled',{},rid)
+            if self.db.execute("UPDATE runs SET status='cancelled',updated=? WHERE id=? AND status='queued'",(self.clock(),rid)).rowcount:
+                self.audit('run.cancelled',{},rid); return 'cancelled'
+            if self.db.execute("UPDATE runs SET cancel_requested=1,updated=? WHERE id=? AND status='running'",(self.clock(),rid)).rowcount:
+                self.audit('run.cancel_requested',{},rid); return 'cancel_requested'
+            raise ValueError('Solo se cancelan ejecuciones en cola o en curso')
+    def dead_letters(self):
+        return self.rows("SELECT id,bot_id,event_id,attempts,error,updated FROM runs WHERE status='failed' ORDER BY updated DESC LIMIT 100")
+    def requeue(self,rid):
+        """Devuelve a la cola una ejecución fallida; conserva los pasos ya completados."""
+        with self.tx():
+            now=self.clock()
+            if not self.db.execute("UPDATE runs SET status='queued',attempts=0,cancel_requested=0,error=NULL,available=?,updated=? WHERE id=? AND status='failed'",(now,now,rid)).rowcount: raise ValueError('La ejecución no está en la DLQ')
+            self.audit('run.requeued',{},rid)
+    def discard(self,rid):
+        with self.tx():
+            if not self.db.execute("UPDATE runs SET status='discarded',updated=? WHERE id=? AND status='failed'",(self.clock(),rid)).rowcount: raise ValueError('La ejecución no está en la DLQ')
+            self.audit('run.discarded',{},rid)
     def tick(self): return {'scheduled':self.schedule(),'files':self.scan_inbox(),'executed':self.work()}
     def rows(self,sql,args=()): return [dict(r) for r in self.db.execute(sql,args)]
     def status(self):
-        return {'bots':[{'id':b['id'],'enabled':self.enabled(b),'triggers':b['triggers']} for b in self.bots.values()], 'runs':self.rows('SELECT id,bot_id,event_id,status,attempts,error,created,updated FROM runs ORDER BY created DESC LIMIT 100'),'schedules':self.rows('SELECT * FROM schedules')}
+        return {'bots':[{'id':b['id'],'enabled':self.enabled(b),'triggers':b['triggers']} for b in self.bots.values()], 'runs':self.rows('SELECT id,bot_id,event_id,status,attempts,error,created,updated FROM runs ORDER BY created DESC LIMIT 100'),'schedules':self.rows('SELECT * FROM schedules'),'cron':self.rows('SELECT * FROM cron_schedules')}
     def trace(self,correlation_id):
         return {'events':self.rows('SELECT * FROM events WHERE correlation_id=? ORDER BY created,rowid',(correlation_id,)), 'runs':self.rows('SELECT r.id,r.bot_id,r.event_id,r.status,r.attempts,r.error FROM runs r JOIN events e ON r.event_id=e.id WHERE e.correlation_id=? ORDER BY r.created,r.rowid',(correlation_id,)), 'actions':self.rows('SELECT s.* FROM steps s JOIN runs r ON s.run_id=r.id JOIN events e ON r.event_id=e.id WHERE e.correlation_id=? ORDER BY s.completed,s.rowid',(correlation_id,)), 'audit':self.rows('SELECT a.* FROM audit a LEFT JOIN runs r ON a.run_id=r.id JOIN events e ON e.id=COALESCE(a.event_id,r.event_id) WHERE e.correlation_id=? ORDER BY a.id',(correlation_id,))}

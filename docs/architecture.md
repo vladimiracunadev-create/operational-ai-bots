@@ -5,7 +5,7 @@
 | Entidad | Responsabilidad |
 |---|---|
 | Bot | Definición declarativa de disparadores y acciones |
-| Trigger | Condición de activación: manual, intervalo o evento |
+| Trigger | Condición de activación: manual, intervalo, cron o evento |
 | Evento | Hecho inmutable con id, tipo, origen, payload y correlación |
 | Run | Instancia de ejecución de un bot para un evento |
 | Step | Acción completada con checkpoint y resultado |
@@ -37,10 +37,19 @@ flowchart TD
 
 `queued` → `running` → `succeeded` o `failed`; un error recuperable retorna a `queued` con demora; el operador puede cancelar desde `queued`. El lease vence tras 60 segundos y se renueva al completar cada acción. Un lease vencido consume el intento. El worker no vuelve a ejecutar pasos ya registrados. Las escrituras JSON usan reemplazo atómico y nombre estable; una interrupción entre el archivo y el commit puede repetir la escritura, pero no producir un segundo archivo final. Los eventos derivados se insertan junto al checkpoint en una transacción SQLite. No implica exactly-once para futuros servicios externos. Los ciclos causales terminan al superar profundidad 8, aunque el límite no sustituye cuotas de producción. Los intervalos se consolidan tras interrupciones. Las definiciones de runs se conservan como snapshots; cambios de configuración requieren reiniciar procesos de larga duración. Los controles runtime se conservan en SQLite. Los bots configurados con enabled=false requieren editar su configuración para habilitarlos.
 
+## Ejecución controlada (0.2)
+
+- **Cron:** la próxima fecha se persiste en `cron_schedules`. Una hora local inexistente por cambio de hora se omite y una repetida dispara una vez.
+- **Heartbeat:** el worker renueva el lease antes de cada acción y cada 0,5 s durante `wait`. En esos mismos puntos revisa la cancelación y el `timeout_seconds` del intento.
+- **Cancelación:** en cola es inmediata; en `running` se guarda `cancel_requested` y el worker pasa la ejecución a `cancelled` en su siguiente punto de control. Si el proceso murió, se resuelve al vencer el lease.
+- **Reintentos:** la demora es `min(delay_seconds × backoff^(intento−1), max_delay_seconds)`, reducida al azar hasta en la fracción `jitter`.
+- **DLQ:** son las ejecuciones en `failed`. `dlq retry` las devuelve a `queued` conservando sus checkpoints; `dlq discard` las pasa a `discarded`.
+- **Compatibilidad:** una base creada con 0.1 se migra al abrirla (columna `cancel_requested`) y las definiciones 0.1 conservan su comportamiento.
+
 ## Extensión prevista
 
 Separar interfaces Source, Trigger, Action, Scheduler, Worker, EventStore, JobStore, Policy y Observer cuando existan varios casos reales. Plugin = integración instalable con contrato; skill = procedimiento reutilizable; bot = automatización; agente = selección de acciones según objetivos; harness = límites, herramientas, permisos y evaluación. Ninguno debe saltarse políticas ni acceder directamente a datos de otros bots. Integraciones futuras con MCP, n8n, Ollama, sistemas de colas y schedulers deberán ser opcionales.
 
 ## Riesgos de operación
 
-El demo usa acciones locales de duración breve; no añadir acciones largas sin heartbeat independiente, timeouts y cancelación cooperativa. SQLite y el servidor HTTP estándar son para laboratorio/local. El panel no autentica lectura; no exponerlo a redes. No hay rotación de logs ni límites globales, los archivos inválidos pueden repetir auditorías y el almacenamiento crece. No almacenar datos reales hasta implementar controles de privacidad, retención, cuotas, autorización, backups y recuperación comprobada. El directorio debe ser de confianza; no compartirlo con usuarios no confiables. La captura por polling no es un observador de filesystem en tiempo real. Escribir JSON de forma atómica, con tamaño bastante inferior a 64 KiB para permitir metadatos.
+El demo usa acciones locales de duración breve; las acciones largas nuevas deben llamar al heartbeat periódicamente para que el lease, el timeout y la cancelación funcionen. `serve` usa un solo hilo: una acción larga bloquea el panel mientras dura. SQLite y el servidor HTTP estándar son para laboratorio/local. El panel no autentica lectura; no exponerlo a redes. No hay rotación de logs ni límites globales, los archivos inválidos pueden repetir auditorías y el almacenamiento crece. No almacenar datos reales hasta implementar controles de privacidad, retención, cuotas, autorización, backups y recuperación comprobada. El directorio debe ser de confianza; no compartirlo con usuarios no confiables. La captura por polling no es un observador de filesystem en tiempo real. Escribir JSON de forma atómica, con tamaño bastante inferior a 64 KiB para permitir metadatos.

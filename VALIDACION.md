@@ -1,6 +1,16 @@
-# 🧪 Validación de la versión 0.1.0
+# 🧪 Validación
 
 [← README](README.md)
+
+## Versión 0.2.0
+
+Entorno local: Linux (Chromebook), Python 3.13.5. `python -m unittest discover -s tests -v`: 37 pruebas exitosas, incluidas cron con cambio de hora en America/Santiago, un proceso terminado con `os._exit` tras tomar un job, tres workers sobre la misma base y la apertura de una base con el esquema 0.1.
+
+Además se probó por CLI: cancelación desde otro proceso de una ejecución en curso, y tres intentos con timeout que terminaron en la DLQ y se reencolaron con `dlq retry`.
+
+No se comprobó en Windows ni macOS, ni con el equipo suspendido o con cambios del reloj del sistema.
+
+## Versión 0.1.0
 
 Entorno efectivo: Linux, Python 3.13.5, SQLite de la biblioteca estándar. Se ejecutó `python -m unittest discover -s tests -v`: 10 pruebas exitosas (cadena causal, propagación de campos, deduplicación y filtros, pausa/cancelación, persistencia de intervalos, captura de archivos, reintentos y checkpoints, recuperación de lease, validación y límite causal).
 

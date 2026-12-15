@@ -15,6 +15,9 @@ def main(argv=None):
     for name in ('enable','disable'):
         c=sub.add_parser(name); c.add_argument('bot')
     c=sub.add_parser('cancel'); c.add_argument('run_id')
+    q=sub.add_parser('dlq').add_subparsers(dest='dlq_cmd',required=True)
+    q.add_parser('list')
+    for name in ('retry','discard'): q.add_parser(name).add_argument('run_id')
     t=sub.add_parser('trace'); t.add_argument('correlation_id')
     w=sub.add_parser('work'); w.add_argument('--limit',type=int,default=100)
     d=sub.add_parser('daemon'); d.add_argument('--poll',type=float,default=2)
@@ -28,7 +31,11 @@ def main(argv=None):
         elif cmd=='emit': result={'event_id':rt.emit(args.event,json.loads(args.payload),event_id=args.id,correlation_id=args.correlation)}
         elif cmd=='run': result={'event_id':rt.manual(args.bot,json.loads(args.payload))}
         elif cmd in ('enable','disable'): rt.control(args.bot,cmd=='enable'); result={'bot':args.bot,'enabled':rt.enabled(rt.bots[args.bot])}
-        elif cmd=='cancel': rt.cancel(args.run_id); result={'cancelled':args.run_id}
+        elif cmd=='cancel': result={'run_id':args.run_id,'status':rt.cancel(args.run_id)}
+        elif cmd=='dlq':
+            if args.dlq_cmd=='list': result=rt.dead_letters()
+            elif args.dlq_cmd=='retry': rt.requeue(args.run_id); result={'requeued':args.run_id}
+            else: rt.discard(args.run_id); result={'discarded':args.run_id}
         elif cmd=='trace': result=rt.trace(args.correlation_id)
         elif cmd=='work': result={'executed':rt.work(args.limit)}
         elif cmd=='demo':

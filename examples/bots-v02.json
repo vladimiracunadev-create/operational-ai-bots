@@ -1,0 +1,5 @@
+[
+  {"id":"informe-habil","triggers":[{"type":"cron","expr":"0 9 * * 1-5","timezone":"America/Santiago","misfire":"skip","grace_seconds":300},{"type":"manual"}],"actions":[{"type":"write_json","name":"informe-habil"}]},
+  {"id":"tarea-lenta","triggers":[{"type":"manual"}],"actions":[{"type":"wait","seconds":30},{"type":"write_json","name":"tarea-lenta"}]},
+  {"id":"tarea-con-limite","triggers":[{"type":"manual"}],"timeout_seconds":3,"actions":[{"type":"wait","seconds":30}],"retry":{"max_attempts":3,"delay_seconds":2,"backoff":2,"max_delay_seconds":30,"jitter":0.2}}
+]

@@ -1,6 +1,11 @@
 # Changelog
 
-## Sin publicar
+## 0.2.0
+- Disparador `cron` de 5 campos con zona horaria y política de misfire (`fire_once` o `skip`).
+- `timeout_seconds` por intento, heartbeat de lease y cancelación de ejecuciones en curso.
+- Reintentos con backoff, tope y jitter; DLQ con `dlq list`, `retry` y `discard`.
+- Acción `wait` cooperativa y bots de ejemplo en `examples/bots-v02.json`.
+- 37 pruebas, incluidas muerte de proceso, workers concurrentes y migración de una base 0.1.
 - Documentación reorganizada: README visual, guía de instalación, índice, plan, seguridad, soporte y guía de contribución.
 - CI en GitHub Actions: pruebas y demo en Python 3.11, 3.12 y 3.13.
 
