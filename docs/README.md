@@ -13,4 +13,4 @@
 | Ver qué cambió | [Changelog](../CHANGELOG.md) |
 | Colaborar o pedir ayuda | [Contribuir](../CONTRIBUTING.md) · [Soporte](../SUPPORT.md) |
 | Estudiar el tema | [Ruta de aprendizaje](../learning-path/README.md) |
-| Explorar la integración con SQL Server | [Propuesta](../integrations/sql-server/README.md) |
+| Ver propuestas de integración (ejemplo: SQL Server) | [Integraciones](../integrations/sql-server/README.md) |

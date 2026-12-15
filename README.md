@@ -4,7 +4,7 @@
 
 ### Laboratorio de bots de amplio rango: jobs, eventos y acciones en tu propio equipo, con cada paso auditable
 
-Un solo motor para construir, ejecutar y estudiar bots programados, reactivos y operados a mano. Inspirado en los Jobs de SQL Server Agent: bots declarados en JSON, cola persistente en SQLite
+Un solo motor para construir, ejecutar y estudiar distintos tipos de bot: programados, reactivos y operados a mano. Bots declarados en JSON, cola persistente en SQLite
 y trazabilidad de punta a punta. **Sin IA, sin Internet, sin Docker y sin servicios de pago.**
 
 [![CI](https://github.com/vladimiracunadev-create/universal-bot-framework/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vladimiracunadev-create/universal-bot-framework/actions/workflows/ci.yml)
@@ -88,7 +88,7 @@ flowchart TD
 
 - **Es un laboratorio**: todavía no es un servicio de producción ni de alta disponibilidad.
 - **Timeout y cancelación son cooperativos**: se revisan entre acciones y durante `wait`; no matan una acción a la mitad.
-- **No tiene conectores reales** de SQL Server, correo, redes sociales, IA ni RPA. Tampoco editor gráfico.
+- **No tiene conectores reales** de correo, redes sociales, bases de datos externas, IA ni RPA. Tampoco editor gráfico.
 - **No promete exactamente una vez** para efectos externos.
 - **El panel y `/api/status` no piden autenticación.** Es para loopback; no lo expongas a una red.
 - **Los payloads se guardan sin cifrar** y no hay retención automática. Usa solo datos de prueba.
@@ -100,7 +100,7 @@ flowchart TD
 ubf/              Runtime, CLI y servidor HTTP local
 config/           Definición de bots
 examples/         Cliente de webhook y archivo de ejemplo
-integrations/     Propuesta de integración con SQL Server
+integrations/     Propuestas de integración
 tests/            Pruebas con unittest
 docs/             Arquitectura e índice de documentación
 learning-path/    Ruta de aprendizaje y ampliaciones
@@ -108,7 +108,7 @@ learning-path/    Ruta de aprendizaje y ampliaciones
 
 ## 📖 Documentación
 
-[**Índice**](docs/README.md) · [Instalación y uso](INSTALL.md) · [Arquitectura](docs/architecture.md) · [SQL Server: propuesta](integrations/sql-server/README.md) · [Ruta de aprendizaje](learning-path/README.md) · [Validación](VALIDACION.md) · [Cambios](CHANGELOG.md) · [Plan](ROADMAP.md) · [Seguridad](SECURITY.md) · [Soporte](SUPPORT.md) · [Prompt maestro](PROMPT_MAESTRO.md)
+[**Índice**](docs/README.md) · [Instalación y uso](INSTALL.md) · [Arquitectura](docs/architecture.md) · [Ruta de aprendizaje](learning-path/README.md) · [Validación](VALIDACION.md) · [Cambios](CHANGELOG.md) · [Plan](ROADMAP.md) · [Seguridad](SECURITY.md) · [Soporte](SUPPORT.md) · [Prompt maestro](PROMPT_MAESTRO.md)
 
 ## 📄 Licencia
 

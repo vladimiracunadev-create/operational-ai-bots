@@ -23,7 +23,7 @@
 
 Sin fechas comprometidas. El detalle está en el [prompt maestro](PROMPT_MAESTRO.md) y la [ruta de aprendizaje](learning-path/README.md).
 
-- [ ] Conectores opcionales, empezando por outbox de SQL Server
+- [ ] Conectores externos opcionales
 - [ ] Manager con administración de bots y autenticación
 - [ ] Retención, backups y observabilidad
 - [ ] Pruebas en Windows, macOS y ChromeOS
