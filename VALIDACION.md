@@ -2,6 +2,20 @@
 
 [← README](README.md)
 
+## Versión 0.4.0
+
+Entorno local: Linux (Chromebook), Python 3.13.5. 96 pruebas exitosas.
+
+| Qué | Cómo se comprobó |
+|---|---|
+| Archivos, valor en una API, informes, visitas web | Laboratorio real por CLI, contra carpetas, bases y servidores locales |
+| Notificador, LinkedIn, me gusta | Laboratorio real por CLI **en simulación** (`dry_run`); el envío, con tests contra un servidor simulado |
+| IA local | Laboratorio real contra el servidor simulado incluido en el bot |
+| IA por API | Tests contra un servidor simulado; por CLI, el caso sin clave |
+| Activación por webhook | `serve` real: token malo 401, token bueno 202 y bot ejecutado, mismo `id` repetido una sola ejecución |
+
+**No se probó** contra la API de Claude, un modelo real en Ollama, LinkedIn, una instancia de Mastodon ni un webhook de Slack o Discord. Tampoco se ejecutó la unidad de systemd de la guía de producción, ni se probó en Windows o macOS.
+
 ## Versión 0.3.0
 
 Entorno local: Linux (Chromebook), Python 3.13.5. 51 pruebas exitosas. Por CLI se comprobó: un servidor local arriba, caído, aún caído y recuperado (una alerta y un aviso, sin repetir); el CSV de ejemplo con 3 filas cargadas y 1 rechazada; y un backup cuyo ZIP pasó `python -m zipfile -t`.

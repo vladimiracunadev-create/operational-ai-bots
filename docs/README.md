@@ -7,6 +7,8 @@
 | Instalarlo y operarlo | [INSTALL](../INSTALL.md) |
 | Escribir mis propios bots en JSON | [Referencia de configuración](configuracion.md) |
 | Saber qué hace cada comando | [Referencia de la CLI](cli.md) |
+| **Ponerlo en producción** (activación, arquitectura, systemd, webhooks) | [Producción](produccion.md) |
+| **Saber qué se debe y qué no se debe hacer con un bot** | [Uso responsable](uso-responsable.md) |
 | Algo no funciona | [Solución de problemas](problemas.md) |
 | Entender el diseño, los eventos y las garantías | [Arquitectura](architecture.md) |
 | Entender qué es bot, agente, skill y plugin | [Conceptos](conceptos.md) |

@@ -69,6 +69,16 @@ Demora = `min(delay_seconds × backoff^(intento − 1), max_delay_seconds)`, men
 | `http_check` | `url`, `expect_status`, `request_timeout`, `emit_down`, `emit_up` | Ver [Monitoreo](../bots/02-monitoreo/README.md) |
 | `csv_to_sqlite` | `name`, `source`, `table`, `columns` | Ver [ETL](../bots/03-etl/README.md) |
 | `backup` | `name`, `source` | Ver [Backup](../bots/04-backup/README.md) |
+| `llm` | `name`, `provider`, `task`, `source` o `fields`, `labels`, `model`, `emit`… | Ver [IA por API](../bots/05-ia-api/README.md) e [IA local](../bots/06-ia-local/README.md) |
+| `file_watch` | `source`, `emit` | Ver [Archivos](../bots/07-archivos/README.md) |
+| `json_watch` | `url`, `path`, `op`, `value`, `emit_alert`, `emit_ok` | Ver [Valor en una API](../bots/08-valor-api/README.md) |
+| `sqlite_report` | `name`, `source`, `query`, `title`, `max_rows` | Ver [Informes](../bots/09-informes/README.md) |
+| `notify` | `name`, `url_env`, `message`, `field`, `dry_run` | Ver [Notificador](../bots/10-notificador/README.md) |
+| `linkedin_post` | `name`, `source`, `author`, `api_version`, `token_env`, `max_per_day`, `dry_run` | Ver [LinkedIn](../bots/11-linkedin/README.md) |
+| `mastodon_like` | `name`, `instance`, `status_ids`, `token_env`, `max_per_day`, `dry_run` | Ver [Me gusta](../bots/12-me-gusta/README.md) |
+| `web_visit` | `name`, `urls`, `delay_seconds` | Ver [Visitas web](../bots/13-visitas-web/README.md) |
+
+Las claves, tokens y URLs secretas nunca van en este archivo: la config lleva el **nombre** de una variable de entorno que empieza con `UBF_`.
 
 ## Eventos que genera el motor
 

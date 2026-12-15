@@ -1,6 +1,11 @@
 # Changelog
 
-## Sin publicar
+## 0.4.0
+- Nueve tipos de bot nuevos, de 4 a 13: IA por API (Claude), IA local (Ollama y compatibles), vigilante de archivos, vigilante de un valor en una API, informes desde SQLite, notificador por webhook, publicador en LinkedIn, me gusta en Mastodon y visitador de páginas.
+- Acciones nuevas: `llm`, `file_watch`, `json_watch`, `sqlite_report`, `notify`, `linkedin_post`, `mastodon_like`, `web_visit`.
+- Guía de producción y guía de uso responsable.
+- Cada ficha de bot explica qué lo activa y cómo se despliega, con esquema de arquitectura.
+- 96 pruebas.
 - El repositorio pasa a llamarse `operational-ai-bots` (antes `universal-bot-framework`). El comando sigue siendo `ubf`.
 - Bots reorganizados por tipo en `bots/01-jobs` a `bots/04-backup`; los ejemplos de `examples/bots-v0*.json` se movieron ahí.
 - Nueva página de conceptos: bot, agente, skill y plugin.

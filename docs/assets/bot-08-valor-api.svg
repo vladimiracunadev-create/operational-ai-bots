@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 260" role="img" font-family="system-ui,Segoe UI,Helvetica,Arial,sans-serif">
+<title>Bot 08 · Valor en una API: avísame cuando baje</title><desc>Emite al entrar en la condición y al salir de ella, no en cada consulta</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="260" rx="16" fill="#0d1117"/>
+<text x="500" y="38" font-size="20" fill="#f0f6fc" font-weight="600" text-anchor="middle">Bot 08 · Valor en una API: avísame cuando baje</text>
+<rect x="30" y="90" width="205" height="80" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+<text x="132.5" y="126.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">GET</text>
+<text x="132.5" y="147.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">una API JSON</text>
+<path d="M235 130 H272" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="275" y="90" width="205" height="80" rx="10" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+<text x="377.5" y="126.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">Leer campo</text>
+<text x="377.5" y="147.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">producto.precio</text>
+<path d="M480 130 H517" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="520" y="90" width="205" height="80" rx="10" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+<text x="622.5" y="126.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">Condición</text>
+<text x="622.5" y="147.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">¿menor a 500.000?</text>
+<path d="M725 130 H762" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="765" y="90" width="205" height="80" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+<text x="867.5" y="126.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">Evento</text>
+<text x="867.5" y="147.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">precio.bajo</text>
+<text x="500" y="220" font-size="14" fill="#9da7b3" font-weight="400" text-anchor="middle">Emite al entrar en la condición y al salir de ella, no en cada consulta</text>
+</svg>

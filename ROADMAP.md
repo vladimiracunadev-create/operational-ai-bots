@@ -15,9 +15,15 @@
 
 - Catálogo de bots: monitoreo, ETL y backup, con fichas y laboratorios.
 
+## ✅ Disponible en 0.4.0
+
+- Trece tipos de bot, incluidos IA por API, IA local y bots que actúan hacia afuera con simulación por defecto.
+- Guías de producción y de uso responsable.
+
 ## 🧭 Siguiente
 
-- [ ] **0.4** Manager con autenticación y conectores externos
+- [ ] **0.5** Validar las integraciones contra los servicios reales
+- [ ] Manager con autenticación
 
 ## 🔭 Por explorar (no implementado)
 

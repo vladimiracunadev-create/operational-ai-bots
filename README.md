@@ -1,23 +1,23 @@
 <div align="center">
 
-<img src="docs/assets/portada.svg" alt="Operational AI Bots: jobs, monitoreo, ETL y backup sobre un motor común auditable" width="100%">
+<img src="docs/assets/portada.svg" alt="Operational AI Bots: trece tipos de bot sobre un motor común auditable" width="100%">
 
 # 🤖 Operational AI Bots
 
-### Laboratorio de bots de amplio rango: jobs, eventos y acciones en tu propio equipo, con cada paso auditable
+### Laboratorio de bots de amplio rango: operación, datos, IA y redes, en tu propio equipo y con cada paso auditable
 
 Un solo motor para construir, ejecutar y estudiar distintos tipos de bot: programados, reactivos y operados a mano. Bots declarados en JSON, cola persistente en SQLite
-y trazabilidad de punta a punta. **Funciona sin IA, sin Internet, sin Docker y sin servicios de pago; la IA entrará como un paso opcional.**
+y trazabilidad de punta a punta. **El motor funciona sin IA, sin Internet, sin Docker y sin servicios de pago; la IA es un paso opcional, local o por API.**
 
 [![CI](https://github.com/vladimiracunadev-create/operational-ai-bots/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vladimiracunadev-create/operational-ai-bots/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.3.0-8957e5?logo=github)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.4.0-8957e5?logo=github)](CHANGELOG.md)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Sin dependencias](https://img.shields.io/badge/dependencias-0-2da44e)](pyproject.toml)
 [![Madurez](https://img.shields.io/badge/madurez-laboratorio-bf8700)](ROADMAP.md)
 [![Made in Chile](https://img.shields.io/badge/made_in-Chile-d52b1e)](https://github.com/vladimiracunadev-create)
 
-[**🚀 Inicio rápido**](#-inicio-rápido) · [**🧭 Cómo funciona**](#-cómo-funciona) · [**🧰 Tipos de bot**](bots/README.md) · [**📦 Qué incluye**](#-qué-incluye) · [**⚠️ Límites**](#️-límites-honestos) · [**📖 Documentación**](#-documentación) · [**🗺️ Plan**](ROADMAP.md) · [**🤝 Contribuir**](CONTRIBUTING.md)
+[**🚀 Inicio rápido**](#-inicio-rápido) · [**🧭 Cómo funciona**](#-cómo-funciona) · [**🧰 Tipos de bot**](bots/README.md) · [**🏭 Producción**](docs/produccion.md) · [**🛡️ Uso responsable**](docs/uso-responsable.md) · [**📦 Qué incluye**](#-qué-incluye) · [**⚠️ Límites**](#️-límites-honestos) · [**📖 Documentación**](#-documentación) · [**🗺️ Plan**](ROADMAP.md) · [**🤝 Contribuir**](CONTRIBUTING.md)
 
 </div>
 
@@ -48,12 +48,34 @@ La demo simula un pedido confirmado: registra dos eventos relacionados, activa d
 
 ## 🧰 Tipos de bot
 
-| Bot | Qué hace | Laboratorio |
+Trece bots listos, cada uno con su explicación, su laboratorio y su esquema de producción. [Ver el índice](bots/README.md).
+
+| | Bot | Qué hace |
 |---|---|---|
-| ⏱️ Jobs | Tareas por cron, intervalo, evento o a mano, con reintentos y DLQ | [Probarlo](bots/01-jobs/README.md) |
-| 📡 Monitoreo | Vigila una URL y avisa cuando cae y cuando vuelve | [Probarlo](bots/02-monitoreo/README.md) |
-| 🔄 ETL | Valida un CSV, lo carga a SQLite y reporta las filas malas | [Probarlo](bots/03-etl/README.md) |
-| 💾 Backup | Comprime una carpeta y verifica cada archivo por SHA-256 | [Probarlo](bots/04-backup/README.md) |
+| **Operación** | [⏱️ Jobs](bots/01-jobs/README.md) | Tareas por cron, intervalo, evento o a mano, con reintentos y DLQ |
+| | [📡 Monitoreo](bots/02-monitoreo/README.md) | Avisa cuando una web cae y cuando vuelve |
+| | [💾 Backup](bots/04-backup/README.md) | Comprime una carpeta y verifica cada archivo por SHA-256 |
+| | [🗂️ Archivos](bots/07-archivos/README.md) | Dice qué cambió en una carpeta desde la última vez |
+| **Datos** | [🔄 ETL](bots/03-etl/README.md) | Valida un CSV, lo carga a SQLite y reporta las filas malas |
+| | [📈 Valor en una API](bots/08-valor-api/README.md) | Avisa cuando un precio o un stock cruza un umbral |
+| | [📊 Informes](bots/09-informes/README.md) | Convierte una consulta SQL en un informe, en solo lectura |
+| **Con IA** | [🧠 IA por API](bots/05-ia-api/README.md) | Clasifica tickets de texto libre con la API de Claude |
+| | [🏠 IA local](bots/06-ia-local/README.md) | Resume documentos con Ollama; nada sale de tu equipo |
+| **Hacia afuera** | [🔔 Notificador](bots/10-notificador/README.md) | Manda avisos a Slack, Discord u otro webhook |
+| | [💼 LinkedIn](bots/11-linkedin/README.md) | Publica un texto tuyo por la API oficial |
+| | [👍 Me gusta](bots/12-me-gusta/README.md) | Marca las publicaciones que tú listaste, con tope diario |
+| | [🌐 Visitas web](bots/13-visitas-web/README.md) | Revisa tus páginas, respetando `robots.txt` |
+
+> [!WARNING]
+> Algunos de estos bots se pueden usar mal. Vienen con simulación por defecto y topes, y hay una [guía de uso responsable](docs/uso-responsable.md). Léela antes de conectarlos a una cuenta real.
+
+## ⚡ Qué activa a un bot, y cómo llega a producción
+
+Lo interesante de un bot es que nadie tiene que acordarse de correrlo: lo activa el reloj, otro bot, un archivo que llega o un sistema que llama por HTTP.
+
+![Arquitectura de producción: medios de activación, servidor con proxy, worker y SQLite, y salidas](docs/assets/produccion.svg)
+
+Paso a paso, con systemd, secretos, webhooks y checklist: [**guía de producción**](docs/produccion.md).
 
 ## 🧩 Bot, agente, skill o plugin
 
@@ -64,7 +86,7 @@ La demo simula un pedido confirmado: registra dos eventos relacionados, activa d
 | 📘 **Skill** | Sabe cómo se hace una tarea | El procedimiento para diagnosticar una caída |
 | 🔌 **Plugin** | Empaqueta capacidades para instalarlas | Un kit con esas skills y sus conexiones |
 
-Este repositorio complementa a los otros tres: un bot puede poner un motor de IA en medio (diseñado, aún no implementado). [Explicación completa](docs/conceptos.md).
+Este repositorio complementa a los otros tres: un bot puede poner un modelo de IA en medio, por API ([bot 05](bots/05-ia-api/README.md)) o local ([bot 06](bots/06-ia-local/README.md)). [Explicación completa](docs/conceptos.md).
 
 ## 🧭 Cómo funciona
 
@@ -85,7 +107,7 @@ Cada ejecución pasa por estados conocidos, y siempre se puede saber en cuál es
 |---|---|
 | Disparadores | Manual, intervalos, cron con zona horaria y política de misfire, eventos por CLI o webhook local, archivos JSON |
 | Filtros | Igualdad exacta de campos de primer nivel |
-| Acciones | `log`, `write_json`, `emit` con campos heredados, `wait` cooperativa, `http_check`, `csv_to_sqlite`, `backup` |
+| Acciones | `log`, `write_json`, `emit` con campos heredados, `wait` cooperativa, `http_check`, `csv_to_sqlite`, `backup`, `file_watch`, `json_watch`, `sqlite_report`, `llm`, `notify`, `linkedin_post`, `mastodon_like`, `web_visit` |
 | Resiliencia | Reintentos con backoff y jitter, timeouts, heartbeat de lease, DLQ |
 | Control | Pausar, reactivar, cancelar en cola o en curso, deduplicación por ID de evento |
 | Interfaces | CLI operativa y panel web de solo lectura |
@@ -94,7 +116,8 @@ Cada ejecución pasa por estados conocidos, y siempre se puede saber en cuál es
 
 - **Es un laboratorio**: todavía no es un servicio de producción ni de alta disponibilidad.
 - **Timeout y cancelación son cooperativos**: se revisan entre acciones y durante `wait`; no matan una acción a la mitad.
-- **No tiene conectores reales** de correo, redes sociales, bases de datos externas, IA ni RPA. Tampoco editor gráfico.
+- **Las integraciones con terceros** (API de Claude, Ollama, LinkedIn, Mastodon) están probadas con servidores simulados, todavía no contra los servicios reales. Ver [VALIDACION](VALIDACION.md).
+- **No hay conectores** de correo, bases de datos externas ni RPA. Tampoco editor gráfico.
 - **No promete exactamente una vez** para efectos externos.
 - **El panel y `/api/status` no piden autenticación.** Es para loopback; no lo expongas a una red.
 - **Los payloads se guardan sin cifrar** y no hay retención automática. Usa solo datos de prueba.

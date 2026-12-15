@@ -2,7 +2,7 @@
 
 ## Alcance
 
-Operational AI Bots 0.3.x es un proyecto de laboratorio para uso local. No ha pasado una auditoría de seguridad.
+Operational AI Bots 0.4.x es un proyecto de laboratorio para uso local. No ha pasado una auditoría de seguridad.
 
 ## Modelo actual
 
@@ -11,6 +11,10 @@ Operational AI Bots 0.3.x es un proyecto de laboratorio para uso local. No ha pa
 - `/api/trace` y `/api/events` requieren `Authorization: Bearer <token>`, con el token definido en `UBF_WEBHOOK_TOKEN`.
 - Los payloads se almacenan sin cifrar en SQLite. Usa solo datos de prueba.
 - El directorio de trabajo y el archivo de configuración deben ser de confianza: la configuración decide qué URLs se consultan y qué carpetas de `data/` se leen.
+
+- Las claves y tokens se leen de variables de entorno `UBF_*` y no se guardan en la base. El proceso ve todas las variables de su entorno: dale solo las que necesita.
+- El bot `llm` con `provider: anthropic` envía a la API los campos o el archivo que declare la config. El texto que procesa un modelo es entrada no confiable.
+- Los bots que actúan hacia afuera tienen consideraciones propias: ver [Uso responsable](docs/uso-responsable.md).
 
 ## Reportar una vulnerabilidad
 
