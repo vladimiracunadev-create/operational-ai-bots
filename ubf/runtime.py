@@ -89,6 +89,8 @@ def load_bots(path):
                 if not number(a['seconds'],0,3600): raise ValueError("Espera inválida")
             elif a['type'] in CATALOG: catalog.validate(a, ident)
             else: raise ValueError("Acción no soportada")
+        if any(a['type']=='youtube_like' for a in actions) and any(t['type']!='manual' for t in triggers):
+            raise ValueError("youtube_like solo admite disparador manual: YouTube exige que el me gusta lo inicie una persona")
         retry=bot.get('retry', {}); m=retry.get('max_attempts', 1); d=retry.get('delay_seconds', 5)
         if type(m) is not int or not 1<=m<=10 or type(d) is not int or not 1<=d<=86400: raise ValueError("Política de reintento inválida")
         if not number(retry.get('backoff',1),1,10) or not number(retry.get('jitter',0),0,1) or not number(retry.get('max_delay_seconds',86400),1,86400): raise ValueError("Política de reintento inválida")
@@ -286,6 +288,8 @@ class Runtime:
         elif kind=='notify': result=catalog.notify(action,event,self.artifacts,stem,beat)
         elif kind=='web_visit': result=social.web_visit(action,self.artifacts,stem,beat)
         elif kind=='mastodon_like': result=social.mastodon_like(action,self.artifacts,stem,beat,Ledger(self,run['bot_id'],kind))
+        elif kind=='youtube_like': result=social.youtube_like(action,self.artifacts,stem,beat,Ledger(self,run['bot_id'],kind))
+        elif kind=='whatsapp_notify': result=social.whatsapp_notify(action,event,f"{event['id']}:{idx}",self.artifacts,stem,beat,Ledger(self,run['bot_id'],kind))
         elif kind=='linkedin_post': result=social.linkedin_post(action,catalog.resolve(self.data,action['source']),self.artifacts,stem,beat,Ledger(self,run['bot_id'],kind))
         elif kind=='llm':
             source=catalog.resolve(self.data,action['source']) if 'source' in action else None

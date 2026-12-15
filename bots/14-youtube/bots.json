@@ -1,0 +1,3 @@
+[
+  {"id":"me-gusta-youtube","triggers":[{"type":"manual"}],"timeout_seconds":120,"actions":[{"type":"youtube_like","name":"me-gusta-youtube","client_id_env":"UBF_YOUTUBE_CLIENT_ID","client_secret_env":"UBF_YOUTUBE_CLIENT_SECRET","refresh_token_env":"UBF_YOUTUBE_REFRESH_TOKEN","video_ids":["VIDEO_ID_01","VIDEO_ID_02"],"max_per_day":10,"dry_run":true}]}
+]

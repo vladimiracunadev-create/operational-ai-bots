@@ -1,4 +1,4 @@
-"""Acciones que actúan hacia afuera en nombre de una persona: LinkedIn, me gusta y visitas web.
+"""Acciones que actúan hacia afuera en nombre de una persona: LinkedIn, YouTube, Mastodon, WhatsApp y visitas web.
 
 Decisiones de diseño comunes (ver docs/uso-responsable.md):
 
@@ -16,13 +16,16 @@ import urllib.error
 import urllib.request
 import urllib.robotparser
 import uuid
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from . import ai
 
 LINKEDIN_URL = 'https://api.linkedin.com/rest/posts'
 AGENT = 'operational-ai-bots'
-TYPES = ('linkedin_post', 'mastodon_like', 'web_visit')
+YOUTUBE_URL = 'https://youtube.googleapis.com/youtube/v3/videos/rate'
+GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token'
+WHATSAPP_URL = 'https://graph.facebook.com'
+TYPES = ('linkedin_post', 'mastodon_like', 'youtube_like', 'whatsapp_notify', 'web_visit')
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -58,10 +61,36 @@ def validate(action, ident, check_source):
         return
     if not isinstance(action.get('dry_run', True), bool):
         raise ValueError('dry_run debe ser booleano')
-    env = action.get('token_env')
-    if not isinstance(env, str) or not ai.ENV_NAME.fullmatch(env):
-        raise ValueError('token_env debe ser una variable de entorno que empiece con UBF_')
-    if kind == 'linkedin_post':
+    env_keys = {'youtube_like': ('client_id_env', 'client_secret_env', 'refresh_token_env'),
+                'whatsapp_notify': ('token_env', 'to_env')}.get(kind, ('token_env',))
+    for key in env_keys:
+        env = action.get(key)
+        if not isinstance(env, str) or not ai.ENV_NAME.fullmatch(env):
+            raise ValueError(f'{key} debe ser una variable de entorno que empiece con UBF_')
+    if kind == 'youtube_like':
+        ids = action.get('video_ids')
+        if not isinstance(ids, list) or not 1 <= len(ids) <= 20 or not all(isinstance(i, str) and re.fullmatch(r'[A-Za-z0-9_-]{11}', i) for i in ids):
+            raise ValueError('video_ids debe listar entre 1 y 20 IDs de video de 11 caracteres')
+        limit, ceiling = action.get('max_per_day', 10), 30
+    elif kind == 'whatsapp_notify':
+        def matches(key, pattern, default=None):
+            value = action.get(key, default)
+            return isinstance(value, str) and re.fullmatch(pattern, value)
+        if not matches('phone_number_id', r'[0-9]{5,30}'):
+            raise ValueError('phone_number_id debe ser el ID numérico de tu número en Meta, como texto')
+        if not matches('template', r'[a-z0-9_]{1,512}'):
+            raise ValueError('template debe ser el nombre de una plantilla aprobada: minúsculas, números y _')
+        if not matches('language', r'[a-z]{2,3}(_[A-Z]{2})?'):
+            raise ValueError('language debe ser un código como es o es_CL')
+        if not matches('api_version', r'v[0-9]{2}\.[0-9]', 'v27.0'):
+            raise ValueError('api_version debe tener la forma v27.0')
+        fields = action.get('fields', [])
+        if not isinstance(fields, list) or len(fields) > 20:
+            raise ValueError('fields debe ser una lista de hasta 20 campos del evento')
+        for field in fields:
+            ident(field)
+        limit, ceiling = action.get('max_per_day', 20), 100
+    elif kind == 'linkedin_post':
         check_source(action['source'])
         if not isinstance(action.get('author'), str) or not re.fullmatch(r'urn:li:person:[A-Za-z0-9_-]+', action['author']):
             raise ValueError('author debe tener la forma urn:li:person:<id>')
@@ -168,6 +197,106 @@ def mastodon_like(action, output, stem, beat, ledger):
         ledger.done()
         liked += 1
     return {'dry_run': False, 'liked': liked, 'already': already, 'over_limit': over_limit}
+
+
+def _google_token(action):
+    values = {}
+    for key in ('client_id_env', 'client_secret_env', 'refresh_token_env'):
+        values[key] = os.environ.get(action[key])
+        if not values[key]:
+            raise ValueError(f'Falta la variable de entorno {action[key]}')
+    body = urlencode({'client_id': values['client_id_env'], 'client_secret': values['client_secret_env'],
+                      'refresh_token': values['refresh_token_env'], 'grant_type': 'refresh_token'}).encode()
+    request = urllib.request.Request(GOOGLE_TOKEN_URL, data=body, method='POST', headers={'User-Agent': AGENT})
+    try:
+        with _open(request) as response:
+            token = json.loads(response.read(65536)).get('access_token')
+    except urllib.error.HTTPError as exc:
+        exc.close()
+        raise RuntimeError(f'Google no renovó el acceso ({exc.code}). Puede que haya que autorizar la app de nuevo') from None
+    except Exception as exc:
+        raise RuntimeError(f'No se pudo pedir el token a Google: {type(exc).__name__}') from None
+    if not token:
+        raise RuntimeError('Google respondió sin access_token')
+    return token
+
+
+def youtube_like(action, output, stem, beat, ledger):
+    ids = action['video_ids']
+    if action.get('dry_run', True):
+        text = ''.join(f'POST {YOUTUBE_URL}?id={i}&rating=like\n' for i in ids)
+        return {'dry_run': True, 'artifact': _save(output, f'{stem}.txt', text)}
+    token = _google_token(action)
+    liked, already, over_limit = 0, 0, 0
+    for video_id in ids:
+        beat()
+        state = ledger.claim(video_id, action.get('max_per_day', 10))
+        if state == 'done':
+            already += 1
+            continue
+        if state == 'limit':
+            over_limit += 1
+            continue
+        # `pending` se reintenta: poner like a un video que ya lo tiene no cambia nada.
+        request = urllib.request.Request(f'{YOUTUBE_URL}?{urlencode({"id": video_id, "rating": "like"})}', data=b'', method='POST',
+                                         headers={'Authorization': f'Bearer {token}', 'User-Agent': AGENT})
+        try:
+            with _open(request):
+                pass
+        except urllib.error.HTTPError as exc:
+            exc.close()
+            ledger.release()
+            raise RuntimeError(f'YouTube respondió {exc.code} para el video {video_id}') from None
+        except Exception as exc:
+            ledger.release()
+            raise RuntimeError(f'No se pudo llamar a YouTube: {type(exc).__name__}') from None
+        ledger.done()
+        liked += 1
+    return {'dry_run': False, 'liked': liked, 'already': already, 'over_limit': over_limit}
+
+
+def whatsapp_notify(action, event, key, output, stem, beat, ledger):
+    payload = event['payload']
+    values = []
+    for field in action.get('fields', []):
+        value = ' '.join(str(payload.get(field, '')).split())  # sin saltos de línea dentro de un parámetro
+        if not value:
+            raise ValueError(f'El evento no trae el campo {field}, que la plantilla necesita')
+        values.append(value)
+    template = {'name': action['template'], 'language': {'code': action['language']}}
+    if values:
+        template['components'] = [{'type': 'body', 'parameters': [{'type': 'text', 'text': v} for v in values]}]
+    body = {'messaging_product': 'whatsapp', 'recipient_type': 'individual', 'type': 'template', 'template': template}
+    if action.get('dry_run', True):
+        text = json.dumps(body, ensure_ascii=False, indent=2) + '\n'
+        return {'dry_run': True, 'artifact': _save(output, f'{stem}.json', text)}
+    token = _token(action)
+    to = os.environ.get(action['to_env'], '')
+    if not re.fullmatch(r'\+[1-9][0-9]{6,14}', to):
+        raise ValueError(f'La variable {action["to_env"]} debe tener el número de destino con + y código de país')
+    url = f'{WHATSAPP_URL}/{action.get("api_version", "v27.0")}/{action["phone_number_id"]}/messages'
+    request = urllib.request.Request(url, data=json.dumps({**body, 'to': to}).encode(), method='POST', headers={
+        'Authorization': f'Bearer {token}', 'Content-Type': 'application/json', 'User-Agent': AGENT})
+    beat()
+    state = ledger.claim(key, action.get('max_per_day', 20))
+    if state == 'done':
+        return {'dry_run': False, 'skipped': 'este aviso ya se envió'}
+    if state == 'limit':
+        return {'dry_run': False, 'skipped': 'tope de mensajes por 24 horas'}
+    if state == 'pending':
+        raise RuntimeError('Un intento anterior de enviar este aviso quedó sin confirmar. Revisa WhatsApp: no se reenvía solo')
+    try:
+        with _open(request):
+            pass
+    except urllib.error.HTTPError as exc:
+        exc.close()
+        if 400 <= exc.code < 500:
+            ledger.release()
+        raise RuntimeError(f'WhatsApp respondió {exc.code}') from None
+    except Exception as exc:
+        raise RuntimeError(f'Sin respuesta de WhatsApp ({type(exc).__name__}). No se sabe si salió: revísalo') from None
+    ledger.done()
+    return {'dry_run': False, 'accepted': True}
 
 
 def _robots(origin):

@@ -447,6 +447,115 @@ class Like(Base):
         self.assertEqual((self.result(trace)['liked'], self.result(trace)['already']), (2, 1))
 
 
+class YouTube(Base):
+    def setUp(self):
+        super().setUp()
+        base = self.serve()
+        for name, path in (('YOUTUBE_URL', '/rate'), ('GOOGLE_TOKEN_URL', '/token')):
+            p = patch.object(social, name, base + path)
+            p.start()
+            self.addCleanup(p.stop)
+        os.environ.update(UBF_YT_ID='id', UBF_YT_SECRET='secreto-google', UBF_YT_REFRESH='refresco-google')
+        self.action = {'type': 'youtube_like', 'name': 'yt', 'client_id_env': 'UBF_YT_ID', 'client_secret_env': 'UBF_YT_SECRET',
+                       'refresh_token_env': 'UBF_YT_REFRESH', 'video_ids': ['aaaaaaaaaaa', 'bbbbbbbbbbb'], 'dry_run': False}
+        self.calls = []
+
+        class Response:
+            def __enter__(s): return s
+            def __exit__(s, *a): pass
+            def read(s, n): return b'{"access_token":"acceso-temporal"}'
+
+        def fake(request, timeout=15):
+            self.calls.append(request)
+            return Response()
+        p = patch.object(social, '_open', fake)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def test_dry_run_makes_no_request(self):
+        run, _ = self.execute(self.make({**self.action, 'dry_run': True}))
+        self.assertEqual(run['status'], 'succeeded', run['error'])
+        self.assertEqual(self.calls, [])
+
+    def test_refreshes_token_then_likes_once(self):
+        rt = self.make(self.action)
+        run, trace = self.execute(rt)
+        self.assertEqual(run['status'], 'succeeded', run['error'])
+        self.assertIn(b'grant_type=refresh_token', self.calls[0].data)
+        self.assertEqual([c.full_url.split('?')[1] for c in self.calls[1:]], ['id=aaaaaaaaaaa&rating=like', 'id=bbbbbbbbbbb&rating=like'])
+        self.assertEqual(self.calls[1].get_header('Authorization'), 'Bearer acceso-temporal')
+        for secret in ('secreto-google', 'refresco-google', 'acceso-temporal'):
+            self.assertNotIn(secret, json.dumps(trace))
+        _, trace = self.execute(rt)
+        self.assertEqual(self.result(trace)['already'], 2)
+
+    def test_daily_limit(self):
+        _, trace = self.execute(self.make({**self.action, 'max_per_day': 1}))
+        self.assertEqual((self.result(trace)['liked'], self.result(trace)['over_limit']), (1, 1))
+
+    def test_only_manual_trigger_is_accepted(self):
+        for trigger in ({'type': 'interval', 'seconds': 60}, {'type': 'cron', 'expr': '0 9 * * *'}, {'type': 'event', 'event': 'x'}):
+            self.config.write_text(json.dumps([{'id': 'b', 'triggers': [{'type': 'manual'}, trigger], 'actions': [self.action]}]))
+            with self.subTest(trigger=trigger), self.assertRaisesRegex(ValueError, 'manual'):
+                load_bots(self.config)
+
+
+class WhatsApp(Base):
+    def setUp(self):
+        super().setUp()
+        p = patch.object(social, 'WHATSAPP_URL', self.serve())
+        p.start()
+        self.addCleanup(p.stop)
+        os.environ.update(UBF_WA_TOKEN='token-de-meta', UBF_WA_TO='+56900000000')
+        self.action = {'type': 'whatsapp_notify', 'name': 'wa', 'phone_number_id': '123456789', 'token_env': 'UBF_WA_TOKEN',
+                       'to_env': 'UBF_WA_TO', 'template': 'pedido_atrasado', 'language': 'es', 'fields': ['pedido', 'dias'], 'dry_run': False}
+        self.payload = {'pedido': 'A-77', 'dias': 5}
+
+    def test_dry_run_makes_no_request_and_has_no_phone(self):
+        rt = self.make({**self.action, 'dry_run': True})
+        run, trace = self.execute(rt, self.payload)
+        self.assertEqual(run['status'], 'succeeded', run['error'])
+        self.assertEqual(self.requests, [])
+        self.assertNotIn('56900000000', (rt.artifacts / self.result(trace)['artifact']).read_text())
+
+    def test_sends_the_documented_template_request(self):
+        run, trace = self.execute(self.make(self.action), self.payload)
+        self.assertEqual(run['status'], 'succeeded', run['error'])
+        request = self.requests[0]
+        self.assertEqual(request['path'], '/v27.0/123456789/messages')
+        self.assertEqual(request['body'], {'messaging_product': 'whatsapp', 'recipient_type': 'individual', 'to': '+56900000000',
+            'type': 'template', 'template': {'name': 'pedido_atrasado', 'language': {'code': 'es'}, 'components': [
+                {'type': 'body', 'parameters': [{'type': 'text', 'text': 'A-77'}, {'type': 'text', 'text': '5'}]}]}})
+        for secret in ('token-de-meta', '56900000000'):
+            self.assertNotIn(secret, json.dumps(trace))
+
+    def test_daily_limit(self):
+        rt = self.make({**self.action, 'max_per_day': 1})
+        self.execute(rt, self.payload)
+        _, trace = self.execute(rt, self.payload)
+        self.assertIn('tope', self.result(trace)['skipped'])
+        self.assertEqual(len(self.requests), 1)
+
+    def test_uncertain_send_is_not_repeated(self):
+        rt = self.make(self.action)
+        self.status = 503
+        eid = rt.manual('b', self.payload)
+        rt.work()
+        rid = rt.trace(eid)['runs'][0]['id']
+        self.status = 200
+        rt.requeue(rid)
+        rt.work()
+        run = rt.trace(eid)['runs'][0]
+        self.assertEqual(run['status'], 'failed')
+        self.assertIn('sin confirmar', run['error'])
+        self.assertEqual(len(self.requests), 1)
+
+    def test_missing_template_field_fails(self):
+        run, _ = self.execute(self.make(self.action), {'pedido': 'A-77'})
+        self.assertIn('dias', run['error'])
+        self.assertEqual(self.requests, [])
+
+
 class WebVisit(Base):
     def setUp(self):
         super().setUp()

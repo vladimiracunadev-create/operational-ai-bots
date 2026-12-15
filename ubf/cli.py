@@ -22,8 +22,15 @@ def main(argv=None):
     w=sub.add_parser('work'); w.add_argument('--limit',type=int,default=100)
     d=sub.add_parser('daemon'); d.add_argument('--poll',type=float,default=2)
     s=sub.add_parser('serve'); s.add_argument('--port',type=int,default=8765); s.add_argument('--poll',type=float,default=2)
+    z=sub.add_parser('simular'); z.add_argument('bot',nargs='?'); z.add_argument('--consola',action='store_true'); z.add_argument('--port',type=int,default=8770)
     args=p.parse_args(argv); rt=None
     try:
+        if args.cmd=='simular':
+            # No usa --root ni --config: cada escenario corre en una carpeta temporal propia.
+            from . import simulador
+            if args.consola or args.bot: simulador.consola(args.bot)
+            else: simulador.servir(args.port)
+            return 0
         rt=Runtime(args.root,args.config); cmd=args.cmd
         if cmd=='init': result={'root':str(rt.root),'bots':list(rt.bots)}
         elif cmd=='status': result=rt.status()

@@ -1,0 +1,3 @@
+[
+  {"id":"aviso-whatsapp","triggers":[{"type":"event","event":"pedido.atrasado"}],"timeout_seconds":60,"retry":{"max_attempts":3,"delay_seconds":15,"backoff":2},"actions":[{"type":"whatsapp_notify","name":"aviso-whatsapp","phone_number_id":"000000000000000","token_env":"UBF_WHATSAPP_TOKEN","to_env":"UBF_WHATSAPP_TO","template":"pedido_atrasado","language":"es","fields":["pedido","cliente","dias"],"max_per_day":20,"dry_run":true}]}
+]
