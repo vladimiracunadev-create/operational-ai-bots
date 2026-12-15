@@ -5,6 +5,9 @@
 | Quiero… | Documento |
 |---|---|
 | Instalarlo y operarlo | [INSTALL](../INSTALL.md) |
+| Escribir mis propios bots en JSON | [Referencia de configuración](configuracion.md) |
+| Saber qué hace cada comando | [Referencia de la CLI](cli.md) |
+| Algo no funciona | [Solución de problemas](problemas.md) |
 | Entender el diseño, los eventos y las garantías | [Arquitectura](architecture.md) |
 | Entender qué es bot, agente, skill y plugin | [Conceptos](conceptos.md) |
 | Usar los bots listos, con laboratorio | [Tipos de bot](../bots/README.md) |

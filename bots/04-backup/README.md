@@ -2,6 +2,8 @@
 
 [← Tipos de bot](../README.md)
 
+![El ZIP se relee y se compara por SHA-256 antes de publicarse](../../docs/assets/bot-04-backup.svg)
+
 Comprime una carpeta en un ZIP, **vuelve a leer el ZIP y compara el SHA-256 de cada archivo** antes de darlo por bueno. Si algo falla o se cancela, no queda un ZIP a medias.
 
 ```json

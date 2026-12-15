@@ -2,6 +2,8 @@
 
 [← Tipos de bot](../README.md)
 
+![Cinco consultas seguidas generan solo dos eventos: uno al caer y otro al volver](../../docs/assets/bot-02-monitoreo.svg)
+
 Consulta una URL y emite un evento **solo cuando cambia el estado**: `emit_down` al caer (o si la primera observación ya es una caída) y `emit_up` al recuperarse.
 
 ```json

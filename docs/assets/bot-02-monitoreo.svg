@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 270" role="img" font-family="system-ui,Segoe UI,Helvetica,Arial,sans-serif">
+<title>Bot 02: monitoreo</title><desc>Solo se emite un evento cuando el servicio pasa de arriba a caído o de caído a arriba</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="270" rx="16" fill="#0d1117"/>
+<text x="500" y="38" font-size="20" fill="#f0f6fc" font-weight="600" text-anchor="middle">Bot 02 · Monitoreo: avisa solo cuando algo cambia</text>
+<rect x="40" y="90" width="150" height="92" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+<text x="115.0" y="132.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">200</text>
+<text x="115.0" y="153.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">silencio</text>
+<path d="M190 136 H232" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="235" y="90" width="150" height="92" rx="10" fill="#161b22" stroke="#f85149" stroke-width="2"/>
+<text x="310.0" y="132.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">503</text>
+<text x="310.0" y="153.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">service.down</text>
+<path d="M385 136 H427" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="430" y="90" width="150" height="92" rx="10" fill="#161b22" stroke="#f85149" stroke-width="2"/>
+<text x="505.0" y="132.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">503</text>
+<text x="505.0" y="153.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">silencio</text>
+<path d="M580 136 H622" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="625" y="90" width="150" height="92" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+<text x="700.0" y="132.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">200</text>
+<text x="700.0" y="153.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">service.up</text>
+<path d="M775 136 H817" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="820" y="90" width="150" height="92" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+<text x="895.0" y="132.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">200</text>
+<text x="895.0" y="153.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">silencio</text>
+<text x="500" y="230" font-size="14" fill="#9da7b3" font-weight="400" text-anchor="middle">Cinco consultas seguidas, dos eventos: uno al caer y otro al volver</text>
+</svg>

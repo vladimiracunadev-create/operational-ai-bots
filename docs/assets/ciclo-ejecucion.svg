@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 410" role="img" font-family="system-ui,Segoe UI,Helvetica,Arial,sans-serif">
+<title>Ciclo de vida de una ejecución</title><desc>Estados queued, running, succeeded, failed, cancelled y discarded</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="410" rx="16" fill="#0d1117"/>
+<text x="500" y="38" font-size="20" fill="#f0f6fc" font-weight="600" text-anchor="middle">Los estados de una ejecución</text>
+<rect x="60" y="160" width="190" height="70" rx="10" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+<text x="155.0" y="191.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">queued</text>
+<text x="155.0" y="212.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">en cola</text>
+<rect x="400" y="160" width="190" height="70" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+<text x="495.0" y="191.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">running</text>
+<text x="495.0" y="212.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">un worker la tomó</text>
+<rect x="750" y="65" width="190" height="70" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+<text x="845.0" y="96.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">succeeded</text>
+<text x="845.0" y="117.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">terminó bien</text>
+<rect x="750" y="175" width="190" height="70" rx="10" fill="#161b22" stroke="#f85149" stroke-width="2"/>
+<text x="845.0" y="206.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">failed</text>
+<text x="845.0" y="227.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">en la DLQ</text>
+<rect x="750" y="310" width="190" height="70" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="2"/>
+<text x="845.0" y="341.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">discarded</text>
+<text x="845.0" y="362.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">descartada</text>
+<rect x="230" y="310" width="190" height="70" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="2"/>
+<text x="325.0" y="341.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">cancelled</text>
+<text x="325.0" y="362.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">la detuviste</text>
+<path d="M250 180 H397" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="323" y="169" font-size="11" fill="#9da7b3" font-weight="400" text-anchor="middle">work</text>
+<path d="M400 215 H253" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="326" y="252" font-size="11" fill="#9da7b3" font-weight="400" text-anchor="middle">falla y quedan intentos</text>
+<path d="M590 175 C660 160 660 100 747 100" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="640" y="108" font-size="11" fill="#9da7b3" font-weight="400" text-anchor="middle">todo bien</text>
+<path d="M590 210 H747" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="668" y="199" font-size="11" fill="#9da7b3" font-weight="400" text-anchor="middle">sin intentos</text>
+<path d="M845 245 V307" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="900" y="281" font-size="11" fill="#9da7b3" font-weight="400" text-anchor="middle">dlq discard</text>
+<path d="M810 175 C780 -10 155 20 155 157" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="480" y="74" font-size="11" fill="#9da7b3" font-weight="400" text-anchor="middle">dlq retry</text>
+<path d="M155 230 C155 310 180 345 227 345" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="130" y="300" font-size="11" fill="#9da7b3" font-weight="400" text-anchor="middle">cancel</text>
+<path d="M495 230 C495 310 470 345 423 345" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="525" y="300" font-size="11" fill="#9da7b3" font-weight="400" text-anchor="middle">cancel</text>
+</svg>

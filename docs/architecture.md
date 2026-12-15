@@ -13,19 +13,7 @@
 | Schedule | Próxima fecha de un intervalo, persistida |
 | Audit | Traza de captura, control, ejecución y errores |
 
-```mermaid
-flowchart TD
-  A[CLI / webhook / archivo / scheduler] --> B[Captura y validación]
-  B --> C[(SQLite eventos)]
-  C --> D[Reglas y filtros]
-  D --> E[(Cola de runs)]
-  E --> F[Worker]
-  F --> G[Acción permitida]
-  G --> H[(Checkpoint y auditoría)]
-  G --> I[Artefacto JSON]
-  G --> J[Evento derivado]
-  J --> B
-```
+![De un disparador a una acción auditada](assets/arquitectura.svg)
 
 ## Contrato de eventos
 
@@ -34,6 +22,8 @@ flowchart TD
 `emit` puede incluir `copy_fields` (mapa de clave de salida a clave de entrada; omite las ausentes, sobrescribe el valor estático si coincide). La demo usa order_id y amount, de modo que las acciones quedan relacionadas por negocio y causalidad.
 
 ## Estados y garantías
+
+![Ciclo de vida de una ejecución](assets/ciclo-ejecucion.svg)
 
 `queued` → `running` → `succeeded` o `failed`; un error recuperable retorna a `queued` con demora; el operador puede cancelar desde `queued`. El lease vence tras 60 segundos y se renueva al completar cada acción. Un lease vencido consume el intento. El worker no vuelve a ejecutar pasos ya registrados. Las escrituras JSON usan reemplazo atómico y nombre estable; una interrupción entre el archivo y el commit puede repetir la escritura, pero no producir un segundo archivo final. Los eventos derivados se insertan junto al checkpoint en una transacción SQLite. No implica exactly-once para futuros servicios externos. Los ciclos causales terminan al superar profundidad 8, aunque el límite no sustituye cuotas de producción. Los intervalos se consolidan tras interrupciones. Las definiciones de runs se conservan como snapshots; cambios de configuración requieren reiniciar procesos de larga duración. Los controles runtime se conservan en SQLite. Los bots configurados con enabled=false requieren editar su configuración para habilitarlos.
 

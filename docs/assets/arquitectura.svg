@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 430" role="img" font-family="system-ui,Segoe UI,Helvetica,Arial,sans-serif">
+<title>Arquitectura</title><desc>Fuentes de eventos, cola persistente, worker, acciones y auditoría</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="430" rx="16" fill="#0d1117"/>
+<text x="500" y="38" font-size="20" fill="#f0f6fc" font-weight="600" text-anchor="middle">De un disparador a una acción auditada</text>
+<rect x="30" y="75" width="180" height="54" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+<text x="120.0" y="107.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">CLI</text>
+<path d="M210 102 C255 102 250 220 292 220" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="30" y="153" width="180" height="54" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+<text x="120.0" y="185.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">Webhook local</text>
+<path d="M210 180 C255 180 250 220 292 220" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="30" y="231" width="180" height="54" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+<text x="120.0" y="263.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">Archivo JSON</text>
+<path d="M210 258 C255 258 250 220 292 220" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="30" y="309" width="180" height="54" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+<text x="120.0" y="341.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">Cron / intervalo</text>
+<path d="M210 336 C255 336 250 220 292 220" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="295" y="180" width="180" height="80" rx="10" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+<text x="385.0" y="216.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">Eventos</text>
+<text x="385.0" y="237.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">validados, sin duplicar</text>
+<path d="M475 220 H527" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="501" y="207" font-size="11" fill="#9da7b3" font-weight="400" text-anchor="middle">reglas</text>
+<rect x="530" y="180" width="170" height="80" rx="10" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+<text x="615.0" y="216.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">Cola de runs</text>
+<text x="615.0" y="237.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">SQLite, con lease</text>
+<path d="M700 220 H752" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="755" y="180" width="215" height="80" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+<text x="862.5" y="216.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">Worker</text>
+<text x="862.5" y="237.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">heartbeat · timeout · cancelar</text>
+<path d="M862 180 V137" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="755" y="75" width="215" height="60" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+<text x="862.5" y="101.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">Acciones</text>
+<text x="862.5" y="122.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">solo las permitidas</text>
+<path d="M862 260 V317" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<rect x="755" y="320" width="215" height="60" rx="10" fill="#161b22" stroke="#a371f7" stroke-width="2"/>
+<text x="862.5" y="346.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">Checkpoint y auditoría</text>
+<text x="862.5" y="367.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">artifacts/ + trace</text>
+<path d="M755 100 C600 60 385 70 385 177" fill="none" stroke="#8b949e" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="560" y="98" font-size="11" fill="#9da7b3" font-weight="400" text-anchor="middle">evento derivado</text>
+</svg>

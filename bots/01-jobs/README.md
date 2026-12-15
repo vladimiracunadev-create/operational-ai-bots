@@ -2,6 +2,8 @@
 
 [← Tipos de bot](../README.md)
 
+![Un disparador lanza un intento que se reintenta con backoff y acaba en la DLQ](../../docs/assets/bot-01-jobs.svg)
+
 El bot base: se activa por cron, por intervalo, por un evento o a mano, y ejecuta una lista de acciones con reintentos, timeout y auditoría. Los demás tipos se apoyan en este mismo motor.
 
 [`bots.json`](bots.json) trae tres:

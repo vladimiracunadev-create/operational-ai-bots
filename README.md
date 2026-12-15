@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/portada.svg" alt="Operational AI Bots: jobs, monitoreo, ETL y backup sobre un motor común auditable" width="100%">
+
 # 🤖 Operational AI Bots
 
 ### Laboratorio de bots de amplio rango: jobs, eventos y acciones en tu propio equipo, con cada paso auditable
@@ -66,19 +68,11 @@ Este repositorio complementa a los otros tres: un bot puede poner un motor de IA
 
 ## 🧭 Cómo funciona
 
-```mermaid
-flowchart TD
-  A[⌨️ CLI · 🌐 webhook · 📄 archivo · ⏱️ intervalo · 📅 cron] --> B[Captura y validación]
-  B --> C[(Eventos en SQLite)]
-  C --> D[Reglas y filtros]
-  D --> E[(Cola de ejecuciones)]
-  E --> F[⚙️ Worker]
-  F --> G[Acción permitida]
-  G --> H[(Checkpoint y auditoría)]
-  G --> I[📦 Artefacto JSON]
-  G --> J[🔁 Evento derivado]
-  J --> B
-```
+![Un disparador crea un evento, el evento entra a una cola en SQLite y un worker ejecuta las acciones y deja auditoría](docs/assets/arquitectura.svg)
+
+Cada ejecución pasa por estados conocidos, y siempre se puede saber en cuál está:
+
+![Estados de una ejecución: queued, running, succeeded, failed, cancelled y discarded](docs/assets/ciclo-ejecucion.svg)
 
 - **Declarativo:** los bots se definen en [`config/bots.json`](config/bots.json). No se ejecuta código ni comandos recibidos.
 - **Persistente:** cola y estado en SQLite, reintentos, recuperación de lease vencido y checkpoints por acción.
@@ -121,7 +115,7 @@ learning-path/    Ruta de aprendizaje y ampliaciones
 
 ## 📖 Documentación
 
-[**Índice**](docs/README.md) · [Instalación y uso](INSTALL.md) · [Arquitectura](docs/architecture.md) · [Ruta de aprendizaje](learning-path/README.md) · [Validación](VALIDACION.md) · [Cambios](CHANGELOG.md) · [Plan](ROADMAP.md) · [Seguridad](SECURITY.md) · [Soporte](SUPPORT.md) · [Prompt maestro](PROMPT_MAESTRO.md)
+[**Índice**](docs/README.md) · [Instalación y uso](INSTALL.md) · [Configuración](docs/configuracion.md) · [CLI](docs/cli.md) · [Solución de problemas](docs/problemas.md) · [Arquitectura](docs/architecture.md) · [Ruta de aprendizaje](learning-path/README.md) · [Validación](VALIDACION.md) · [Cambios](CHANGELOG.md) · [Plan](ROADMAP.md) · [Seguridad](SECURITY.md) · [Soporte](SUPPORT.md) · [Prompt maestro](PROMPT_MAESTRO.md)
 
 ## 📄 Licencia
 

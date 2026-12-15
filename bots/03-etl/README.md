@@ -2,6 +2,8 @@
 
 [← Tipos de bot](../README.md)
 
+![Cada fila se valida: las buenas van a SQLite y las malas a un reporte](../../docs/assets/bot-03-etl.svg)
+
 Lee un CSV UTF-8 con encabezado, valida cada fila contra los tipos declarados y genera una base SQLite nueva. Las filas inválidas se cuentan y se reportan con su línea, sin detener la carga.
 
 ```json

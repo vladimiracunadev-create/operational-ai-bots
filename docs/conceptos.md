@@ -4,6 +4,8 @@
 
 Este repositorio **complementa** a los agentes, las skills y los plugins. No compite con ellos: aporta la parte que se ejecuta sola, a su hora o ante un evento, y deja registro. Y un bot puede poner un motor de IA en medio cuando un paso necesita criterio.
 
+![El bot ejecuta, el agente decide, la skill sabe cómo y el plugin empaqueta](assets/conceptos.svg)
+
 ## En una frase
 
 - 🤖 **Bot:** *hace* algo cuando se cumple una condición.
