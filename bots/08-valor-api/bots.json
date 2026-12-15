@@ -1,0 +1,5 @@
+[
+  {"id":"vigia-precio","triggers":[{"type":"interval","seconds":900},{"type":"manual"}],"actions":[{"type":"json_watch","url":"http://127.0.0.1:9124/precio.json","path":"producto.precio","op":"lt","value":500000,"request_timeout":5,"emit_alert":"precio.bajo","emit_ok":"precio.normal"}]},
+  {"id":"aviso-oferta","triggers":[{"type":"event","event":"precio.bajo"}],"actions":[{"type":"write_json","name":"oferta"}]},
+  {"id":"aviso-fin-oferta","triggers":[{"type":"event","event":"precio.normal"}],"actions":[{"type":"write_json","name":"fin-oferta"}]}
+]

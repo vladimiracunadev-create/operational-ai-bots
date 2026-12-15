@@ -1,0 +1,3 @@
+[
+  {"id":"me-gusta","triggers":[{"type":"manual"}],"timeout_seconds":120,"actions":[{"type":"mastodon_like","name":"me-gusta","instance":"https://mastodon.social","token_env":"UBF_MASTODON_TOKEN","status_ids":["111111111111111111","222222222222222222"],"max_per_day":10,"dry_run":true}]}
+]

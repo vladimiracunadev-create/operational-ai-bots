@@ -1,0 +1,5 @@
+Esta semana sumé nuevos bots a mi laboratorio de automatización: IA local, vigilantes e informes.
+
+Todo corre en mi máquina y cada paso queda auditado.
+
+#automatizacion #python

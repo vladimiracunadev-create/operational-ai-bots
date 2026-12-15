@@ -1,0 +1,3 @@
+[
+  {"id":"avisar-equipo","triggers":[{"type":"event","event":"pedido.atrasado"}],"retry":{"max_attempts":5,"delay_seconds":15,"backoff":2},"actions":[{"type":"notify","name":"aviso","url_env":"UBF_WEBHOOK_URL","field":"text","message":"El pedido {pedido} de {cliente} lleva {dias} días de atraso.","dry_run":true}]}
+]

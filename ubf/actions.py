@@ -1,4 +1,5 @@
-"""Acciones del catálogo: monitoreo, ETL y backup. Solo biblioteca estándar.
+"""Acciones del catálogo: monitoreo, ETL, backup, vigilantes, informes y avisos.
+La acción `llm` vive en `ai.py`. Solo biblioteca estándar.
 
 URLs y rutas provienen de la configuración del bot, nunca del payload de un evento.
 Las rutas son relativas a `<root>/data/`. Ninguna acción borra ni modifica sus orígenes.
@@ -7,8 +8,11 @@ renovar el lease y atender timeout o cancelación.
 """
 import csv
 import hashlib
+import json
 import math
+import operator
 import os
+import re
 import sqlite3
 import time
 import urllib.error
@@ -19,31 +23,84 @@ from contextlib import closing
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from urllib.parse import urlsplit
 
+from . import ai, social
+
+OPS = {'lt': operator.lt, 'lte': operator.le, 'gt': operator.gt, 'gte': operator.ge,
+       'eq': operator.eq, 'ne': operator.ne}
+PLACEHOLDER = re.compile(r'\{([a-zA-Z0-9_.-]+)\}')
 TYPES = {'text': 'TEXT', 'int': 'INTEGER', 'float': 'REAL'}
 CHUNK = 1 << 20
+
+
+def _check_source(source):
+    if (not isinstance(source, str) or not source or PurePosixPath(source).is_absolute()
+            or PureWindowsPath(source).anchor or '..' in PureWindowsPath(source).parts):
+        raise ValueError('source debe ser una ruta relativa dentro de data/')
+
+
+def _check_url(action, ident, events):
+    url = urlsplit(action['url']) if isinstance(action['url'], str) else None
+    if not url or url.scheme not in ('http', 'https') or not url.hostname or url.username or url.password:
+        raise ValueError('url debe ser http(s), con host y sin credenciales')
+    timeout = action.get('request_timeout', 10)
+    if type(timeout) not in (int, float) or not 0 < timeout <= 30:
+        raise ValueError('request_timeout debe estar entre 0 y 30 segundos')
+    for key in events:
+        if key in action:
+            ident(action[key])
 
 
 def validate(action, ident):
     kind = action['type']
     if kind == 'http_check':
-        url = urlsplit(action['url']) if isinstance(action['url'], str) else None
-        if not url or url.scheme not in ('http', 'https') or not url.hostname or url.username or url.password:
-            raise ValueError('url debe ser http(s), con host y sin credenciales')
+        _check_url(action, ident, ('emit_down', 'emit_up'))
         status = action.get('expect_status', 200)
         if type(status) is not int or not 100 <= status <= 599:
             raise ValueError('expect_status inválido')
-        timeout = action.get('request_timeout', 10)
-        if type(timeout) not in (int, float) or not 0 < timeout <= 30:
-            raise ValueError('request_timeout debe estar entre 0 y 30 segundos')
-        for key in ('emit_down', 'emit_up'):
-            if key in action:
-                ident(action[key])
+    elif kind == 'json_watch':
+        _check_url(action, ident, ('emit_alert', 'emit_ok'))
+        ident(action['path'])
+        if action.get('op') not in OPS:
+            raise ValueError(f'op debe ser uno de {sorted(OPS)}')
+        value = action.get('value')
+        if type(value) not in (int, float, str, bool):
+            raise ValueError('value debe ser número, texto o booleano')
+        if action['op'] not in ('eq', 'ne') and type(value) not in (int, float):
+            raise ValueError(f'op {action["op"]} requiere un value numérico')
+    elif kind == 'file_watch':
+        _check_source(action['source'])
+        if 'emit' in action:
+            ident(action['emit'])
+    elif kind == 'sqlite_report':
+        ident(action['name'])
+        _check_source(action['source'])
+        query = action['query']
+        if not isinstance(query, str) or not query.strip() or len(query) > 10000:
+            raise ValueError('query inválida')
+        title = action.get('title', '')
+        if not isinstance(title, str) or len(title) > 200:
+            raise ValueError('title inválido')
+        rows = action.get('max_rows', 500)
+        if type(rows) is not int or not 1 <= rows <= 10000:
+            raise ValueError('max_rows debe estar entre 1 y 10000')
+    elif kind == 'notify':
+        ident(action['name'])
+        message = action['message']
+        if not isinstance(message, str) or not message or len(message) > 4000:
+            raise ValueError('message inválido')
+        if not isinstance(action.get('dry_run', True), bool):
+            raise ValueError('dry_run debe ser booleano')
+        env = action.get('url_env')
+        if not isinstance(env, str) or not ai.ENV_NAME.fullmatch(env):
+            raise ValueError('url_env debe ser una variable de entorno que empiece con UBF_')
+        ident(action.get('field', 'text'))
+    elif kind == 'llm':
+        ai.validate(action, ident, _check_source)
+    elif kind in social.TYPES:
+        social.validate(action, ident, _check_source)
     else:
         ident(action['name'])
-        source = action['source']
-        if (not isinstance(source, str) or not source or PurePosixPath(source).is_absolute()
-                or PureWindowsPath(source).anchor or '..' in PureWindowsPath(source).parts):
-            raise ValueError('source debe ser una ruta relativa dentro de data/')
+        _check_source(action['source'])
         if kind == 'csv_to_sqlite':
             ident(action['table'])
             columns = action['columns']
@@ -190,3 +247,148 @@ def backup(action, data, output, stem, beat):
     finally:
         tmp.unlink(missing_ok=True)
     return {'artifact': final.name, 'files': len(hashes), 'skipped': skipped, 'sha256': sha256, 'verified': True}
+
+
+def json_watch(action, beat):
+    """Lee un campo de una respuesta JSON y evalúa la condición declarada."""
+    opener = urllib.request.build_opener(_NoRedirect)
+    request = urllib.request.Request(action['url'], headers={'User-Agent': 'operational-ai-bots'})
+    try:
+        with opener.open(request, timeout=action.get('request_timeout', 10)) as response:
+            raw = response.read(CHUNK + 1)
+    except urllib.error.HTTPError as exc:
+        exc.close()
+        raise RuntimeError(f'La API respondió {exc.code}') from None
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f'No se pudo conectar: {exc.reason}') from None
+    beat()
+    if len(raw) > CHUNK:
+        raise ValueError('La respuesta supera 1 MiB')
+    current = json.loads(raw)
+    for key in action['path'].split('.'):
+        try:
+            current = current[int(key)] if isinstance(current, list) else current[key]
+        except (KeyError, IndexError, ValueError, TypeError):
+            raise ValueError(f'La respuesta no tiene el campo {action["path"]}') from None
+    expected = action['value']
+    numeric = type(expected) in (int, float)
+    if numeric and (type(current) not in (int, float) or not math.isfinite(current)):
+        raise ValueError(f'El campo {action["path"]} no es un número')
+    if not numeric and type(current) is not type(expected):
+        raise ValueError(f'El campo {action["path"]} no es del mismo tipo que value')
+    return {'value': current, 'alert': bool(OPS[action['op']](current, expected))}
+
+
+def file_watch(action, data, beat):
+    """Huella SHA-256 de cada archivo; la comparación con la pasada anterior la hace el runtime."""
+    source = resolve(data, action['source'])
+    if not source.is_dir():
+        raise ValueError(f'No existe la carpeta data/{action["source"]}')
+    hashes = {}
+
+    def fail(exc):
+        raise exc
+
+    for folder, dirs, files in os.walk(source, onerror=fail):
+        dirs[:] = sorted(d for d in dirs if not (Path(folder) / d).is_symlink())
+        for name in sorted(files):
+            path = Path(folder) / name
+            if path.is_symlink() or not path.is_file():
+                continue
+            if len(hashes) >= 10000:
+                raise ValueError('La carpeta supera los 10000 archivos')
+            with path.open('rb') as f:
+                hashes[path.relative_to(source).as_posix()] = _digest(f, beat)
+            beat()
+    return {'snapshot': hashes}
+
+
+def _cell(value):
+    if value is None:
+        return ''
+    if isinstance(value, bytes):
+        return f'({len(value)} bytes)'
+    return str(value).replace('|', '\\|').replace('\r', ' ').replace('\n', ' ')
+
+
+def sqlite_report(action, data, output, stem, beat):
+    """Ejecuta la consulta de la config en modo solo lectura y la escribe como tabla Markdown."""
+    source = resolve(data, action['source'])
+    if not source.is_file():
+        raise ValueError(f'No existe la base data/{action["source"]}')
+    limit = action.get('max_rows', 500)
+    interrupted = []
+
+    def progress():
+        try:
+            beat()
+        except Exception as exc:
+            interrupted.append(exc)
+            return 1
+        return 0
+
+    with closing(sqlite3.connect(source.as_uri() + '?mode=ro', uri=True)) as db:
+        def authorize(code, *_):
+            allowed = (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE)
+            return sqlite3.SQLITE_OK if code in allowed else sqlite3.SQLITE_DENY
+        db.set_authorizer(authorize)
+        db.set_progress_handler(progress, 100000)
+        try:
+            cursor = db.execute(action['query'])
+            if cursor.description is None:
+                raise ValueError('La consulta no devuelve columnas')
+            headers = [c[0] for c in cursor.description]
+            rows = cursor.fetchmany(limit + 1)
+        except sqlite3.Error as exc:
+            if interrupted:
+                raise interrupted[0]
+            raise ValueError(f'Consulta rechazada: {exc}') from None
+    truncated = len(rows) > limit
+    rows = rows[:limit]
+    lines = [f'# {action.get("title") or action["name"]}', '',
+             '| ' + ' | '.join(_cell(h) for h in headers) + ' |',
+             '|' + '---|' * len(headers)]
+    lines += ['| ' + ' | '.join(_cell(v) for v in row) + ' |' for row in rows]
+    lines += ['', f'Filas: {len(rows)}' + (f' (cortado en {limit})' if truncated else '')]
+    final = output / f'{stem}.md'
+    tmp = output / f'{stem}.{uuid.uuid4().hex}.tmp'
+    try:
+        tmp.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        os.replace(tmp, final)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return {'artifact': final.name, 'rows': len(rows), 'truncated': truncated}
+
+
+def notify(action, event, output, stem, beat):
+    """Arma el mensaje con campos del evento. Con dry_run (por defecto) lo deja en un archivo."""
+    payload = event['payload']
+    message = PLACEHOLDER.sub(lambda m: str(payload.get(m.group(1), m.group(0))), action['message'])
+    body = {action.get('field', 'text'): message}
+    if action.get('dry_run', True):
+        final = output / f'{stem}.json'
+        tmp = output / f'{stem}.{uuid.uuid4().hex}.tmp'
+        try:
+            tmp.write_text(json.dumps(body, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            os.replace(tmp, final)
+        finally:
+            tmp.unlink(missing_ok=True)
+        return {'dry_run': True, 'artifact': final.name}
+    env = action['url_env']
+    url = os.environ.get(env, '')
+    parts = urlsplit(url)
+    if parts.scheme not in ('http', 'https') or not parts.hostname:
+        raise ValueError(f'La variable de entorno {env} no contiene una URL http(s)')
+    request = urllib.request.Request(url, data=json.dumps(body).encode(), method='POST',
+                                     headers={'Content-Type': 'application/json', 'User-Agent': 'operational-ai-bots'})
+    beat()
+    # Los errores no incluyen la URL: en un webhook, la URL es el secreto.
+    try:
+        with urllib.request.build_opener(_NoRedirect).open(request, timeout=10) as response:
+            status = response.status
+    except urllib.error.HTTPError as exc:
+        exc.close()
+        raise RuntimeError(f'El webhook de {env} respondió {exc.code}') from None
+    except Exception as exc:
+        raise RuntimeError(f'No se pudo llamar al webhook de {env}: {type(exc).__name__}') from None
+    return {'dry_run': False, 'status': status}

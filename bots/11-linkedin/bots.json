@@ -1,0 +1,3 @@
+[
+  {"id":"publicar-linkedin","triggers":[{"type":"manual"}],"timeout_seconds":60,"actions":[{"type":"linkedin_post","name":"post","source":"post.txt","author":"urn:li:person:TU_ID","api_version":"202611","token_env":"UBF_LINKEDIN_TOKEN","max_per_day":1,"dry_run":true}]}
+]

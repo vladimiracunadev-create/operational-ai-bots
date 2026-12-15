@@ -13,6 +13,7 @@ from pathlib import Path
 from contextlib import contextmanager
 
 from . import actions as catalog
+from . import ai, social
 from .cron import Cron
 
 IDENT = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$")
@@ -20,7 +21,7 @@ MAX_DEPTH = 8
 MAX_PAYLOAD = 65536
 LEASE_SECONDS = 60
 HEARTBEAT_SLICE = 0.5
-CATALOG = ('http_check', 'csv_to_sqlite', 'backup')
+CATALOG = ('http_check', 'csv_to_sqlite', 'backup', 'json_watch', 'file_watch', 'sqlite_report', 'notify', 'llm') + social.TYPES
 
 class Cancelled(Exception):
     """El operador pidió cancelar la ejecución."""
@@ -103,9 +104,30 @@ CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, ts REAL NOT NULL, run_i
 CREATE TABLE IF NOT EXISTS schedules(bot_id TEXT PRIMARY KEY, seconds INTEGER NOT NULL, next_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS cron_schedules(bot_id TEXT PRIMARY KEY, spec TEXT NOT NULL, next_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS checks(bot_id TEXT NOT NULL, url TEXT NOT NULL, ok INTEGER NOT NULL, PRIMARY KEY(bot_id,url));
+CREATE TABLE IF NOT EXISTS snapshots(bot_id TEXT NOT NULL, source TEXT NOT NULL, files TEXT NOT NULL, PRIMARY KEY(bot_id,source));
+CREATE TABLE IF NOT EXISTS outbound(bot_id TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, done INTEGER NOT NULL, ts REAL NOT NULL, PRIMARY KEY(bot_id,kind,key));
 CREATE TABLE IF NOT EXISTS controls(bot_id TEXT PRIMARY KEY, enabled INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS captured_files(path TEXT NOT NULL, digest TEXT NOT NULL, PRIMARY KEY(path,digest));
 '''
+
+class Ledger:
+    """Registro de acciones hacia afuera: se anota antes de llamar, para aplicar el tope diario y no repetir."""
+    def __init__(self,rt,bot_id,kind):
+        self.rt=rt; self.scope=(bot_id,kind); self.key=None
+    def claim(self,key,max_per_day):
+        self.key=hashlib.sha256(key.encode()).hexdigest()
+        with self.rt.tx():
+            row=self.rt.db.execute('SELECT done FROM outbound WHERE bot_id=? AND kind=? AND key=?',(*self.scope,self.key)).fetchone()
+            if row: return 'done' if row[0] else 'pending'
+            now=self.rt.clock()
+            used=self.rt.db.execute('SELECT count(*) FROM outbound WHERE bot_id=? AND kind=? AND ts>?',(*self.scope,now-86400)).fetchone()[0]
+            if used>=max_per_day: return 'limit'
+            self.rt.db.execute('INSERT INTO outbound VALUES(?,?,?,0,?)',(*self.scope,self.key,now))
+            return 'new'
+    def done(self):
+        with self.rt.tx(): self.rt.db.execute('UPDATE outbound SET done=1 WHERE bot_id=? AND kind=? AND key=?',(*self.scope,self.key))
+    def release(self):
+        with self.rt.tx(): self.rt.db.execute('DELETE FROM outbound WHERE bot_id=? AND kind=? AND key=? AND done=0',(*self.scope,self.key))
 
 class Runtime:
     def __init__(self, root, config, clock=time.time):
@@ -249,7 +271,7 @@ class Runtime:
         while (left:=end-self.clock())>0:
             self.sleep(min(left,HEARTBEAT_SLICE))
             self._heartbeat(run,deadline)
-    def _catalog(self,run,idx,action,deadline):
+    def _catalog(self,run,idx,action,event,deadline):
         """Ejecuta la parte larga de una acción del catálogo, fuera de la transacción."""
         if self.db.execute('SELECT 1 FROM steps WHERE run_id=? AND idx=?',(run['id'],idx)).fetchone(): return None
         last=self.clock()
@@ -258,10 +280,48 @@ class Runtime:
             now=self.clock()
             if now-last>=HEARTBEAT_SLICE or (deadline is not None and now>=deadline):
                 last=now; self._heartbeat(run,deadline)
-        kind=action['type']
-        if kind=='http_check': result=catalog.http_check(action,beat)
-        else: result=getattr(catalog,kind)(action,self.data,self.artifacts,f"{run['id']}-{idx}-{action['name']}",beat)
+        kind=action['type']; stem=f"{run['id']}-{idx}-{action.get('name',kind)}"
+        if kind in ('http_check','json_watch'): result=getattr(catalog,kind)(action,beat)
+        elif kind=='file_watch': result=catalog.file_watch(action,self.data,beat)
+        elif kind=='notify': result=catalog.notify(action,event,self.artifacts,stem,beat)
+        elif kind=='web_visit': result=social.web_visit(action,self.artifacts,stem,beat)
+        elif kind=='mastodon_like': result=social.mastodon_like(action,self.artifacts,stem,beat,Ledger(self,run['bot_id'],kind))
+        elif kind=='linkedin_post': result=social.linkedin_post(action,catalog.resolve(self.data,action['source']),self.artifacts,stem,beat,Ledger(self,run['bot_id'],kind))
+        elif kind=='llm':
+            source=catalog.resolve(self.data,action['source']) if 'source' in action else None
+            result=ai.run(action,event,source,self.artifacts,stem,beat)
+        else: result=getattr(catalog,kind)(action,self.data,self.artifacts,stem,beat)
         self._heartbeat(run,deadline)
+        return result
+    def _derived(self,run,idx,event,name,payload):
+        eid=hashlib.sha256(f"{run['id']}:{idx}".encode()).hexdigest()
+        return self._event(name,payload,'bot',event_id=eid,parent_id=event['id'])
+    def _record_value(self,run,idx,action,event,result):
+        """Como _record_check: avisa al entrar en la condición y al salir de ella."""
+        key=(run['bot_id'],f"{action['url']}#{action['path']}:{action['op']}:{dump(action['value'])}")
+        row=self.db.execute('SELECT ok FROM checks WHERE bot_id=? AND url=?',key).fetchone()
+        ok=not result['alert']
+        self.db.execute('INSERT INTO checks VALUES(?,?,?) ON CONFLICT(bot_id,url) DO UPDATE SET ok=excluded.ok',(*key,int(ok)))
+        changed=result['alert'] if row is None else bool(row[0])!=ok
+        name=action.get('emit_alert' if result['alert'] else 'emit_ok')
+        if not changed or not name: return result
+        return {**result,'event_id':self._derived(run,idx,event,name,{'path':action['path'],'value':result['value']})}
+    def _record_files(self,run,idx,action,event,result):
+        """Compara con la foto anterior. La primera pasada solo fija la línea base."""
+        now=result['snapshot']; key=(run['bot_id'],action['source'])
+        row=self.db.execute('SELECT files FROM snapshots WHERE bot_id=? AND source=?',key).fetchone()
+        self.db.execute('INSERT INTO snapshots VALUES(?,?,?) ON CONFLICT(bot_id,source) DO UPDATE SET files=excluded.files',(*key,dump(now)))
+        if row is None: return {'files':len(now),'baseline':True}
+        before=json.loads(row[0])
+        diff={'added':sorted(now.keys()-before.keys()),'modified':sorted(k for k in now.keys()&before.keys() if now[k]!=before[k]),'removed':sorted(before.keys()-now.keys())}
+        out={'files':len(now),**{k:len(v) for k,v in diff.items()}}
+        if 'emit' in action and any(diff.values()):
+            payload={'source':action['source'],**{k:len(v) for k,v in diff.items()},**{k+'_files':[n[:300] for n in v[:40]] for k,v in diff.items()}}
+            out['event_id']=self._derived(run,idx,event,action['emit'],payload)
+        return out
+    def _record_llm(self,run,idx,event,result):
+        result=dict(result); emit=result.pop('_emit',None)
+        if emit: result['event_id']=self._derived(run,idx,event,*emit)
         return result
     def _record_check(self,run,idx,action,event,result):
         """Guarda el último estado y emite solo cuando cambia (o si la primera observación es una caída)."""
@@ -284,6 +344,9 @@ class Runtime:
             if kind=='log': result={'message':action['message']}
             elif kind=='wait': result={'seconds':action['seconds']}
             elif kind=='http_check': result=self._record_check(run,idx,action,event,prepared)
+            elif kind=='json_watch': result=self._record_value(run,idx,action,event,prepared)
+            elif kind=='file_watch': result=self._record_files(run,idx,action,event,prepared)
+            elif kind=='llm': result=self._record_llm(run,idx,event,prepared)
             elif kind in CATALOG: result=prepared
             elif kind=='write_json':
                 name=f"{run['id']}-{idx}-{action['name']}.json"; path=self.artifacts/name; tmp=self.artifacts/(name+'.'+uid()+'.tmp')
@@ -311,7 +374,7 @@ class Runtime:
                 for idx,a in enumerate(b['actions']):
                     self._heartbeat(run,deadline)
                     if a['type']=='wait': self._wait(run,idx,a['seconds'],deadline)
-                    if a['type'] in CATALOG: self._action(run,idx,a,event,self._catalog(run,idx,a,deadline))
+                    if a['type'] in CATALOG: self._action(run,idx,a,event,self._catalog(run,idx,a,event,deadline))
                     else: self._action(run,idx,a,event)
                 with self.tx():
                     if self.db.execute("UPDATE runs SET status='succeeded',owner=NULL,lease_until=NULL,error=NULL,updated=? WHERE id=? AND owner=?",(self.clock(),run['id'],run['owner'])).rowcount:

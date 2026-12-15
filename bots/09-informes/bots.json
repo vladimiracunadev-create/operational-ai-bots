@@ -1,0 +1,3 @@
+[
+  {"id":"informe-ventas","triggers":[{"type":"cron","expr":"0 8 * * 1","timezone":"America/Santiago"},{"type":"manual"}],"timeout_seconds":120,"actions":[{"type":"sqlite_report","name":"ventas-por-sucursal","source":"ventas.sqlite","title":"Ventas por sucursal","query":"SELECT sucursal, count(*) AS ventas, sum(monto) AS total FROM ventas GROUP BY sucursal ORDER BY total DESC"}]}
+]

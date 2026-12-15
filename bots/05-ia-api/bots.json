@@ -1,0 +1,4 @@
+[
+  {"id":"clasificador-tickets","triggers":[{"type":"event","event":"ticket.nuevo"},{"type":"manual"}],"timeout_seconds":180,"retry":{"max_attempts":3,"delay_seconds":10,"backoff":3},"actions":[{"type":"llm","name":"clasificar","provider":"anthropic","task":"classify","labels":["urgente","consulta","facturacion","spam"],"fields":["asunto","mensaje"],"instructions":"urgente: algo dejó de funcionar. facturacion: cobros, boletas o facturas.","emit":"ticket.clasificado"}]},
+  {"id":"escalar-urgente","triggers":[{"type":"event","event":"ticket.clasificado","where":{"label":"urgente"}}],"actions":[{"type":"write_json","name":"ticket-urgente"}]}
+]

@@ -1,0 +1,4 @@
+[
+  {"id":"vigia-contratos","triggers":[{"type":"interval","seconds":300},{"type":"manual"}],"actions":[{"type":"file_watch","source":"contratos","emit":"contratos.cambiaron"}]},
+  {"id":"registro-cambios","triggers":[{"type":"event","event":"contratos.cambiaron"}],"actions":[{"type":"write_json","name":"cambios-en-contratos"}]}
+]

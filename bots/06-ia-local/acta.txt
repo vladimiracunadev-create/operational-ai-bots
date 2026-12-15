@@ -1,0 +1,7 @@
+Reunión de operaciones, lunes 14 de diciembre.
+
+Se revisó la caída del sitio del viernes: duró 40 minutos y la causa fue un disco lleno.
+Camila va a configurar una alerta de espacio en disco antes del miércoles 16.
+Diego moverá los respaldos a otro servidor durante la semana.
+Se acordó congelar los cambios en producción desde el 21 de diciembre hasta el 4 de enero.
+Quedó pendiente decidir quién hace turno el 31.

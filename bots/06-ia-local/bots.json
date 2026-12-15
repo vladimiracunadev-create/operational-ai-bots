@@ -1,0 +1,4 @@
+[
+  {"id":"resumen-acta","triggers":[{"type":"manual"}],"timeout_seconds":600,"actions":[{"type":"llm","task":"summarize","provider":"local","source":"acta.txt","instructions":"Entrega acuerdos, responsables y fechas, en viñetas.","name":"resumen","model":"llama3.2","request_timeout":300}]},
+  {"id":"resumen-simulado","triggers":[{"type":"manual"}],"actions":[{"type":"llm","task":"summarize","provider":"local","source":"acta.txt","instructions":"Entrega acuerdos, responsables y fechas, en viñetas.","name":"resumen","model":"simulado","base_url":"http://127.0.0.1:8089/v1","request_timeout":10}]}
+]
