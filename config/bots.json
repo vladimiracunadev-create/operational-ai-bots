@@ -1,0 +1,7 @@
+[
+  {"id":"order-capture","enabled":true,"triggers":[{"type":"event","event":"order.created","where":{"status":"confirmed"}}],"actions":[{"type":"log","message":"Pedido confirmado recibido"},{"type":"write_json","name":"order-report"},{"type":"emit","event":"notification.requested","payload":{"channel":"local","reason":"order-confirmed"},"copy_fields":{"order_id":"order_id","amount":"amount"}}],"retry":{"max_attempts":3,"delay_seconds":5}},
+  {"id":"notification-local","enabled":true,"triggers":[{"type":"event","event":"notification.requested"}],"actions":[{"type":"write_json","name":"notification"},{"type":"log","message":"Notificación registrada localmente (sin envío externo)"}]},
+  {"id":"heartbeat","enabled":true,"triggers":[{"type":"interval","seconds":60},{"type":"manual"}],"actions":[{"type":"log","message":"Runtime activo"},{"type":"write_json","name":"heartbeat"}]},
+  {"id":"file-audit","enabled":true,"triggers":[{"type":"event","event":"file.received"}],"actions":[{"type":"write_json","name":"file-audit"}]},
+  {"id":"manual-report","enabled":true,"triggers":[{"type":"manual"}],"actions":[{"type":"write_json","name":"manual-report"}]}
+]

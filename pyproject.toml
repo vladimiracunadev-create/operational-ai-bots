@@ -1,0 +1,10 @@
+[project]
+name = "universal-bot-framework"
+version = "0.1.0"
+description = "Runtime local de bots, jobs, eventos y acciones auditables"
+requires-python = ">=3.11"
+dependencies = []
+[project.scripts]
+ubf = "ubf.cli:main"
+[tool.uv]
+package = false

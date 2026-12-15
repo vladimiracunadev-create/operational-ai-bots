@@ -1,0 +1,6 @@
+.ubf/
+.venv/
+__pycache__/
+*.pyc
+.coverage
+.env
