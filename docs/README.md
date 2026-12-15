@@ -6,6 +6,7 @@
 |---|---|
 | Instalarlo y operarlo | [INSTALL](../INSTALL.md) |
 | Entender el diseño, los eventos y las garantías | [Arquitectura](architecture.md) |
+| Entender qué es bot, agente, skill y plugin | [Conceptos](conceptos.md) |
 | Usar los bots listos, con laboratorio | [Catálogo de bots](bots/README.md) |
 | Ver qué se probó y qué no | [Validación](../VALIDACION.md) |
 | Conocer los riesgos | [Seguridad](../SECURITY.md) |

@@ -52,6 +52,17 @@ La demo simula un pedido confirmado: registra dos eventos relacionados, activa d
 | 🔄 ETL | Valida un CSV, lo carga a SQLite y reporta las filas malas | [Probarlo](docs/bots/etl.md) |
 | 💾 Backup | Comprime una carpeta y verifica cada archivo por SHA-256 | [Probarlo](docs/bots/backup.md) |
 
+## 🧩 Bot, agente, skill o plugin
+
+| | Su trabajo | Ejemplo |
+|---|---|---|
+| 🤖 **Bot** | Hace algo cuando se cumple una condición | Revisa cada 5 minutos si una web responde |
+| 🧠 **Agente** | Decide qué hacer para lograr un objetivo | Averigua por qué se cayó |
+| 📘 **Skill** | Sabe cómo se hace una tarea | El procedimiento para diagnosticar una caída |
+| 🔌 **Plugin** | Empaqueta capacidades para instalarlas | Un kit con esas skills y sus conexiones |
+
+Este repositorio complementa a los otros tres: un bot puede poner un motor de IA en medio (diseñado, aún no implementado). [Explicación completa](docs/conceptos.md).
+
 ## 🧭 Cómo funciona
 
 ```mermaid
