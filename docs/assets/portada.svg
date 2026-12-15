@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" font-family="system-ui,Segoe UI,Helvetica,Arial,sans-serif">
-<title>Operational AI Bots</title><desc>Portada: trece tipos de bot sobre un motor común auditable</desc>
+<title>Operational AI Bots</title><desc>Portada: quince tipos de bot sobre un motor común auditable</desc>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8b949e"/></marker></defs>
 <rect width="1200" height="560" rx="16" fill="#0d1117"/>
 <text x="600" y="78" font-size="52" fill="#f0f6fc" font-weight="700" text-anchor="middle">Operational AI Bots</text>
@@ -38,11 +38,20 @@
 <text x="735.0" y="359.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">11  LinkedIn</text>
 <text x="735.0" y="380.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">publica por API</text>
 <rect x="880" y="328" width="250" height="70" rx="10" fill="#161b22" stroke="#f85149" stroke-width="2"/>
-<text x="1005.0" y="359.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">12  Me gusta</text>
-<text x="1005.0" y="380.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">lista fija, con tope</text>
+<text x="1005.0" y="359.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">12  Mastodon</text>
+<text x="1005.0" y="380.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">me gusta, con tope</text>
 <rect x="70" y="412" width="250" height="70" rx="10" fill="#161b22" stroke="#f85149" stroke-width="2"/>
 <text x="195.0" y="443.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">13  Visitas web</text>
 <text x="195.0" y="464.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">respeta robots.txt</text>
+<rect x="340" y="412" width="250" height="70" rx="10" fill="#161b22" stroke="#f85149" stroke-width="2"/>
+<text x="465.0" y="443.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">14  YouTube</text>
+<text x="465.0" y="464.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">me gusta, solo a mano</text>
+<rect x="610" y="412" width="250" height="70" rx="10" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+<text x="735.0" y="443.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">15  WhatsApp</text>
+<text x="735.0" y="464.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">aviso al teléfono</text>
+<rect x="880" y="412" width="250" height="70" rx="10" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+<text x="1005.0" y="443.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">▶  Simulador</text>
+<text x="1005.0" y="464.0" font-size="12" fill="#9da7b3" font-weight="400" text-anchor="middle">pruébalos todos</text>
 <rect x="70" y="504" width="1060" height="40" rx="10" fill="#161b22" stroke="#8b949e" stroke-width="2"/>
 <text x="600.0" y="529.0" font-size="15" fill="#f0f6fc" font-weight="600" text-anchor="middle">Motor común  ·  cola SQLite  ·  reintentos  ·  timeouts  ·  DLQ  ·  auditoría</text>
 </svg>

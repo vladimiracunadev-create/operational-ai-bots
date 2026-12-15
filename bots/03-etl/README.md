@@ -4,7 +4,7 @@
 
 ![CSV a SQLite con validación: cómo funciona](../../docs/assets/bot-03-etl.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
@@ -83,6 +83,16 @@ El CSV de ejemplo tiene cuatro filas y una mala a propósito (`té,muchos,900`).
 - Cada ejecución deja una base nueva. Programa la limpieza de `artifacts/`.
 
 La instalación paso a paso (servicio, secretos, webhook, checklist) está en la [guía de producción](../../docs/produccion.md).
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- El CSV es entrada no confiable: se valida por tipo y nunca se ejecuta.
+
+**Prohibido**
+
+- ⛔ Cargar datos personales que no tienes derecho a tratar.
 
 ## 🚧 Límites
 

@@ -4,7 +4,7 @@
 
 ![Visitador de páginas web: cómo funciona](../../docs/assets/bot-13-visitas-web.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Uso responsable](#-uso-responsable) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Uso responsable](#-uso-responsable) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
@@ -105,6 +105,17 @@ La instalación paso a paso (servicio, secretos, webhook, checklist) está en la
 - Visita sitios tuyos o que tengas permiso de revisar.
 - No bajes la pausa ni multipliques bots sobre el mismo sitio: eso se parece a un ataque.
 - No lo uses para generar tráfico, impresiones o clics en publicidad: es fraude.
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- Se identifica con el User-Agent `operational-ai-bots` y obedece `robots.txt`.
+
+**Prohibido**
+
+- ⛔ Tráfico falso, fraude publicitario o clics automatizados.
+- ⛔ Visitar de forma intensiva sitios ajenos: puede ser un ataque de denegación de servicio.
 
 ## 🚧 Límites
 

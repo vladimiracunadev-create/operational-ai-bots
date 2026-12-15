@@ -76,6 +76,8 @@ Demora = `min(delay_seconds × backoff^(intento − 1), max_delay_seconds)`, men
 | `notify` | `name`, `url_env`, `message`, `field`, `dry_run` | Ver [Notificador](../bots/10-notificador/README.md) |
 | `linkedin_post` | `name`, `source`, `author`, `api_version`, `token_env`, `max_per_day`, `dry_run` | Ver [LinkedIn](../bots/11-linkedin/README.md) |
 | `mastodon_like` | `name`, `instance`, `status_ids`, `token_env`, `max_per_day`, `dry_run` | Ver [Me gusta](../bots/12-me-gusta/README.md) |
+| `youtube_like` | `name`, `video_ids`, `client_id_env`, `client_secret_env`, `refresh_token_env`, `max_per_day`, `dry_run`. Solo admite disparador `manual` | Ver [YouTube](../bots/14-youtube/README.md) |
+| `whatsapp_notify` | `name`, `phone_number_id`, `token_env`, `to_env`, `template`, `language`, `fields`, `api_version`, `max_per_day`, `dry_run` | Ver [WhatsApp](../bots/15-whatsapp/README.md) |
 | `web_visit` | `name`, `urls`, `delay_seconds` | Ver [Visitas web](../bots/13-visitas-web/README.md) |
 
 Las claves, tokens y URLs secretas nunca van en este archivo: la config lleva el **nombre** de una variable de entorno que empieza con `UBF_`.

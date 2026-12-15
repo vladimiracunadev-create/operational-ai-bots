@@ -4,7 +4,7 @@
 
 ![Clasificador de tickets con IA por API: cómo funciona](../../docs/assets/bot-05-ia-api.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
@@ -105,6 +105,20 @@ Si la etiqueta fue `urgente`, aparece `*-ticket-urgente.json` en `lab-data/artif
 - Antes de activarlo, pásale 50 tickets ya resueltos y compara sus etiquetas con las tuyas.
 
 La instalación paso a paso (servicio, secretos, webhook, checklist) está en la [guía de producción](../../docs/produccion.md).
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- La clave de la API va en `UBF_ANTHROPIC_API_KEY`, nunca en la config.
+- Solo salen hacia Anthropic los campos listados en `fields`.
+- Autorización: clave de la Consola de Anthropic; se revoca ahí mismo.
+
+**Prohibido**
+
+- ⛔ Enviar datos de salud, financieros o de terceros sin base legal.
+- ⛔ Tomar decisiones sobre personas solo con la etiqueta del modelo.
+- ⛔ Incumplir la [política de uso de Anthropic](https://www.anthropic.com/legal/aup).
 
 ## 🚧 Límites
 

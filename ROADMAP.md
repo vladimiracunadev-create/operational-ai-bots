@@ -20,9 +20,15 @@
 - Trece tipos de bot, incluidos IA por API, IA local y bots que actúan hacia afuera con simulación por defecto.
 - Guías de producción y de uso responsable.
 
+## ✅ Disponible en 0.5.0
+
+- Quince tipos de bot, con YouTube y WhatsApp.
+- Simulador de todo el catálogo y landing page.
+- Guías de redes y autorización, y de costos y canales.
+
 ## 🧭 Siguiente
 
-- [ ] **0.5** Validar las integraciones contra los servicios reales
+- [ ] **0.6** Validar las integraciones contra los servicios reales, con cuentas de prueba
 - [ ] Manager con autenticación
 
 ## 🔭 Por explorar (no implementado)

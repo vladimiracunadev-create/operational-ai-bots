@@ -2,6 +2,8 @@
 
 [← README](../README.md)
 
+> Para verlos correr sin configurar nada: `python3 -m ubf simular`.
+
 Cada tipo vive en su carpeta, con su explicación, su configuración y un laboratorio para probarlo. El motor (cola, reintentos, auditoría) es común y está en [`ubf/`](../ubf).
 
 ### Operación
@@ -30,14 +32,16 @@ Cada tipo vive en su carpeta, con su explicación, su configuración y un labora
 
 ### Hacia afuera
 
-Estos actúan sobre otros sistemas. Lee antes la [guía de uso responsable](../docs/uso-responsable.md).
+Estos actúan sobre otros sistemas. Lee antes la [guía de uso responsable](../docs/uso-responsable.md) y [autorización y prohibiciones por red](../docs/redes.md).
 
 | # | Tipo | Qué hace | Se activa típicamente por |
 |---|---|---|---|
 | 10 | [🔔 Notificador](10-notificador/README.md) | Manda un aviso a Slack, Discord u otro webhook | Evento |
 | 11 | [💼 LinkedIn](11-linkedin/README.md) | Publica un texto tuyo por la API oficial | A mano |
-| 12 | [👍 Me gusta](12-me-gusta/README.md) | Marca las publicaciones que listaste, con tope diario (Mastodon) | A mano |
+| 12 | [🐘 Me gusta en Mastodon](12-me-gusta/README.md) | Marca las publicaciones que listaste, con tope diario | A mano |
 | 13 | [🌐 Visitas web](13-visitas-web/README.md) | Revisa tus páginas y deja un informe, respetando `robots.txt` | Cron |
+| 14 | [▶️ Me gusta en YouTube](14-youtube/README.md) | Me gusta a videos que elegiste, por la API oficial | **Solo** a mano |
+| 15 | [💬 WhatsApp](15-whatsapp/README.md) | Aviso al teléfono con una plantilla aprobada por Meta | Evento o webhook |
 
 Cada ficha explica qué resuelve, **qué lo activa**, cómo funciona, cómo probarlo y **cómo se pone en producción**, con su esquema. La guía común de despliegue está en [Producción](../docs/produccion.md).
 
@@ -52,4 +56,4 @@ Los laboratorios usan `lab-data/` como carpeta de trabajo, que Git ignora.
 
 ## Agregar un tipo nuevo
 
-Crea `bots/NN-nombre/` con `README.md` y `bots.json`, agrega sus pruebas en `tests/` y súmalo a esta tabla. El CI valida que cada `bots.json` cargue.
+Crea `bots/NN-nombre/` con `README.md` y `bots.json`, agrega sus pruebas en `tests/`, su escenario en [`ubf/simulador.py`](../ubf/simulador.py) y súmalo a esta tabla. Un test falla si hay un bot sin escenario. El CI valida que cada `bots.json` cargue.

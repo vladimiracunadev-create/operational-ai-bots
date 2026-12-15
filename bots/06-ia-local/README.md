@@ -4,7 +4,7 @@
 
 ![Resumen de documentos con IA local: cómo funciona](../../docs/assets/bot-06-ia-local.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
@@ -100,6 +100,16 @@ En `lab-data/artifacts/` queda un `.md`.
 - Un resumen puede omitir o inventar. El documento original sigue siendo la fuente.
 
 La instalación paso a paso (servicio, secretos, webhook, checklist) está en la [guía de producción](../../docs/produccion.md).
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- El modelo debe escuchar solo en `127.0.0.1`. Ollama no trae autenticación: no lo expongas a la red.
+
+**Prohibido**
+
+- ⛔ Publicar un resumen como si lo hubiera verificado una persona.
 
 ## 🚧 Límites
 

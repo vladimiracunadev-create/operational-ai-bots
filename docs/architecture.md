@@ -40,6 +40,14 @@
 
 `http_check`, `csv_to_sqlite` y `backup` viven en `ubf/actions.py`. Su parte larga corre fuera de la transacción SQLite, con heartbeat; el resultado, el checkpoint y el posible evento derivado se confirman después en una sola transacción. Si el proceso muere entre medio, el reintento repite la acción: los artefactos tienen nombre estable y se publican con reemplazo atómico, y una consulta HTTP puede repetirse. El último estado de cada URL se guarda en la tabla `checks`.
 
+## Acciones hacia afuera (0.4 y 0.5)
+
+Viven en `ubf/social.py`. Comparten tres reglas: `dry_run` por defecto, secretos leídos del entorno y un registro en la tabla `outbound` que aplica el tope diario y evita repetir. Qué pasa ante un resultado incierto depende de si repetir es inocuo: un me gusta se puede reintentar; un mensaje de WhatsApp o una publicación no se reenvían solos. `youtube_like` se valida además a nivel de bot: la config no carga si tiene un disparador distinto de `manual`.
+
+## Simulador (0.5)
+
+`ubf/simulador.py` crea por escenario una carpeta temporal y un `Runtime` normal, carga el `bots.json` del catálogo, fuerza `dry_run` y apunta URLs a un servidor falso en loopback. No hay un motor paralelo: lo que se ve es lo que hace el código. La landing (`docs/index.html`) muestra corridas grabadas con él.
+
 ## Extensión prevista
 
 Separar interfaces Source, Trigger, Action, Scheduler, Worker, EventStore, JobStore, Policy y Observer cuando existan varios casos reales. Plugin = integración instalable con contrato; skill = procedimiento reutilizable; bot = automatización; agente = selección de acciones según objetivos; harness = límites, herramientas, permisos y evaluación. Ninguno debe saltarse políticas ni acceder directamente a datos de otros bots. Integraciones futuras con MCP, n8n, Ollama, sistemas de colas y schedulers deberán ser opcionales.

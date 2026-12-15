@@ -4,7 +4,7 @@
 
 ![Publicador en LinkedIn: cómo funciona](../../docs/assets/bot-11-linkedin.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Uso responsable](#-uso-responsable) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Uso responsable](#-uso-responsable) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
@@ -102,6 +102,18 @@ La instalación paso a paso (servicio, secretos, webhook, checklist) está en la
 - Publica solo contenido tuyo y en tu cuenta.
 - Lee y cumple el [Acuerdo de usuario de LinkedIn](https://www.linkedin.com/legal/user-agreement) y los términos de su API.
 - No subas los topes para publicar en serie. Una cuenta puede ser restringida o cerrada.
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- Autorización: OAuth con scope `w_member_social`. El token publica en tu nombre.
+- Si se filtra, revoca el acceso de la app en la configuración de tu cuenta de LinkedIn.
+
+**Prohibido**
+
+- ⛔ Publicar en cuentas ajenas o falsas, o en serie.
+- ⛔ Scraping, invitaciones o mensajes automatizados, y bots que manejan el sitio con clics.
 
 ## 🚧 Límites
 

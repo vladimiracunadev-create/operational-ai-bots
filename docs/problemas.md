@@ -15,4 +15,6 @@
 | `ID de evento reutilizado con datos distintos` | Se repitió un `--id` con otro payload | Usa un ID nuevo |
 | El webhook responde 401 | Falta el token o no coincide | Define `UBF_WEBHOOK_TOKEN` en ambas terminales, con 16 caracteres o más |
 | El monitoreo no avisó | El estado no cambió desde la última consulta | Es intencional: solo avisa en transiciones |
+| `youtube_like solo admite disparador manual` | El bot tiene cron, intervalo o evento | Deja solo `{"type":"manual"}`. Es intencional: lo exigen las políticas de YouTube |
+| `Un intento anterior … quedó sin confirmar` | No se supo si un mensaje o publicación salió | Míralo en la plataforma. No se reenvía solo para no duplicarlo |
 | El panel no responde un rato | `serve` usa un hilo y hay una acción larga en curso | Espera, o corre los bots largos con `daemon` |

@@ -29,6 +29,14 @@ Los datos se crean en `.ubf/`. Para aislar una prueba: `python -m ubf --root dem
 python -m ubf trace ID_DE_CORRELACION
 ```
 
+## Simulador
+
+```sh
+python -m ubf simular
+```
+
+Abre http://127.0.0.1:8770 y elige un bot. Corre en una carpeta temporal con servicios falsos, así que no toca `.ubf/` ni necesita claves. `python -m ubf simular 08 --consola` corre uno solo en la terminal.
+
 ## Ejecución continua y panel
 
 ```sh
@@ -87,7 +95,7 @@ python -m ubf dlq discard ID_EJECUCION
 
 ## Tipos de bot
 
-Jobs, monitoreo, ETL y backup tienen cada uno su carpeta y un laboratorio paso a paso en [bots/](bots/README.md).
+Los 15 bots tienen cada uno su carpeta y un laboratorio paso a paso en [bots/](bots/README.md).
 
 ## Webhook local
 

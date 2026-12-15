@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/portada.svg" alt="Operational AI Bots: trece tipos de bot sobre un motor común auditable" width="100%">
+<img src="docs/assets/portada.svg" alt="Operational AI Bots: quince tipos de bot sobre un motor común auditable" width="100%">
 
 # 🤖 Operational AI Bots
 
@@ -11,13 +11,13 @@ y trazabilidad de punta a punta. **El motor funciona sin IA, sin Internet, sin D
 
 [![CI](https://github.com/vladimiracunadev-create/operational-ai-bots/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vladimiracunadev-create/operational-ai-bots/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.4.0-8957e5?logo=github)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-8957e5?logo=github)](CHANGELOG.md)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Sin dependencias](https://img.shields.io/badge/dependencias-0-2da44e)](pyproject.toml)
 [![Madurez](https://img.shields.io/badge/madurez-laboratorio-bf8700)](ROADMAP.md)
 [![Made in Chile](https://img.shields.io/badge/made_in-Chile-d52b1e)](https://github.com/vladimiracunadev-create)
 
-[**🚀 Inicio rápido**](#-inicio-rápido) · [**🧭 Cómo funciona**](#-cómo-funciona) · [**🧰 Tipos de bot**](bots/README.md) · [**🏭 Producción**](docs/produccion.md) · [**🛡️ Uso responsable**](docs/uso-responsable.md) · [**📦 Qué incluye**](#-qué-incluye) · [**⚠️ Límites**](#️-límites-honestos) · [**📖 Documentación**](#-documentación) · [**🗺️ Plan**](ROADMAP.md) · [**🤝 Contribuir**](CONTRIBUTING.md)
+[**🌍 Sitio web y demo**](https://vladimiracunadev-create.github.io/operational-ai-bots/) · [**🚀 Inicio rápido**](#-inicio-rápido) · [**🧭 Cómo funciona**](#-cómo-funciona) · [**🧰 Tipos de bot**](bots/README.md) · [**🏭 Producción**](docs/produccion.md) · [**🛡️ Uso responsable**](docs/uso-responsable.md) · [**🌐 Redes**](docs/redes.md) · [**💰 Costos**](docs/costos-y-canales.md) · [**📦 Qué incluye**](#-qué-incluye) · [**⚠️ Límites**](#️-límites-honestos) · [**📖 Documentación**](#-documentación) · [**🗺️ Plan**](ROADMAP.md) · [**🤝 Contribuir**](CONTRIBUTING.md)
 
 </div>
 
@@ -46,9 +46,19 @@ uv run python -m ubf demo
 
 La demo simula un pedido confirmado: registra dos eventos relacionados, activa dos bots, ejecuta cinco acciones y escribe dos archivos JSON. No envía correos ni llama servicios externos. Instalación por sistema, webhook y operación diaria: [INSTALL](INSTALL.md).
 
+## 🎮 Simulador
+
+¿Quieres verlos funcionar antes de leer nada? Míralos en el [sitio web](https://vladimiracunadev-create.github.io/operational-ai-bots/#demo), o córrelos tú:
+
+```bash
+python3 -m ubf simular
+```
+
+Abre `http://127.0.0.1:8770` y elige un bot. Cada escenario usa **el motor real y el `bots.json` real**, con servicios falsos en tu propia máquina: se cae un sitio y vuelve, baja un precio, alguien altera un contrato. Sin cuentas, sin claves y sin que salga nada a internet. En terminal: `python3 -m ubf simular --consola`.
+
 ## 🧰 Tipos de bot
 
-Trece bots listos, cada uno con su explicación, su laboratorio y su esquema de producción. [Ver el índice](bots/README.md).
+Quince bots listos, cada uno con su explicación, su laboratorio y su esquema de producción. [Ver el índice](bots/README.md).
 
 | | Bot | Qué hace |
 |---|---|---|
@@ -63,11 +73,13 @@ Trece bots listos, cada uno con su explicación, su laboratorio y su esquema de 
 | | [🏠 IA local](bots/06-ia-local/README.md) | Resume documentos con Ollama; nada sale de tu equipo |
 | **Hacia afuera** | [🔔 Notificador](bots/10-notificador/README.md) | Manda avisos a Slack, Discord u otro webhook |
 | | [💼 LinkedIn](bots/11-linkedin/README.md) | Publica un texto tuyo por la API oficial |
-| | [👍 Me gusta](bots/12-me-gusta/README.md) | Marca las publicaciones que tú listaste, con tope diario |
+| | [🐘 Me gusta en Mastodon](bots/12-me-gusta/README.md) | Marca las publicaciones que tú listaste, con tope diario |
 | | [🌐 Visitas web](bots/13-visitas-web/README.md) | Revisa tus páginas, respetando `robots.txt` |
+| | [▶️ Me gusta en YouTube](bots/14-youtube/README.md) | Me gusta a videos que elegiste; solo se lanza a mano |
+| | [💬 WhatsApp](bots/15-whatsapp/README.md) | Aviso al teléfono con una plantilla aprobada por Meta |
 
 > [!WARNING]
-> Algunos de estos bots se pueden usar mal. Vienen con simulación por defecto y topes, y hay una [guía de uso responsable](docs/uso-responsable.md). Léela antes de conectarlos a una cuenta real.
+> Algunos de estos bots se pueden usar mal. Vienen con simulación por defecto y topes, y hay una [guía de uso responsable](docs/uso-responsable.md). Antes de conectarlos a una cuenta real, lee [autorización, seguridad y prohibiciones por red](docs/redes.md) y [cuánto cuesta cada uno](docs/costos-y-canales.md).
 
 ## ⚡ Qué activa a un bot, y cómo llega a producción
 
@@ -107,16 +119,16 @@ Cada ejecución pasa por estados conocidos, y siempre se puede saber en cuál es
 |---|---|
 | Disparadores | Manual, intervalos, cron con zona horaria y política de misfire, eventos por CLI o webhook local, archivos JSON |
 | Filtros | Igualdad exacta de campos de primer nivel |
-| Acciones | `log`, `write_json`, `emit` con campos heredados, `wait` cooperativa, `http_check`, `csv_to_sqlite`, `backup`, `file_watch`, `json_watch`, `sqlite_report`, `llm`, `notify`, `linkedin_post`, `mastodon_like`, `web_visit` |
+| Acciones | `log`, `write_json`, `emit` con campos heredados, `wait` cooperativa, `http_check`, `csv_to_sqlite`, `backup`, `file_watch`, `json_watch`, `sqlite_report`, `llm`, `notify`, `linkedin_post`, `mastodon_like`, `youtube_like`, `whatsapp_notify`, `web_visit` |
 | Resiliencia | Reintentos con backoff y jitter, timeouts, heartbeat de lease, DLQ |
 | Control | Pausar, reactivar, cancelar en cola o en curso, deduplicación por ID de evento |
-| Interfaces | CLI operativa y panel web de solo lectura |
+| Interfaces | CLI operativa, panel web de solo lectura y simulador de los 15 bots |
 
 ## ⚠️ Límites honestos
 
 - **Es un laboratorio**: todavía no es un servicio de producción ni de alta disponibilidad.
 - **Timeout y cancelación son cooperativos**: se revisan entre acciones y durante `wait`; no matan una acción a la mitad.
-- **Las integraciones con terceros** (API de Claude, Ollama, LinkedIn, Mastodon) están probadas con servidores simulados, todavía no contra los servicios reales. Ver [VALIDACION](VALIDACION.md).
+- **Las integraciones con terceros** (API de Claude, Ollama, LinkedIn, Mastodon, YouTube, WhatsApp, Slack, Discord) están probadas con servidores simulados, todavía no contra los servicios reales. Ver [VALIDACION](VALIDACION.md).
 - **No hay conectores** de correo, bases de datos externas ni RPA. Tampoco editor gráfico.
 - **No promete exactamente una vez** para efectos externos.
 - **El panel y `/api/status` no piden autenticación.** Es para loopback; no lo expongas a una red.

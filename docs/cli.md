@@ -27,6 +27,7 @@ Forma general: `python -m ubf [--root CARPETA] [--config ARCHIVO] COMANDO`. Las 
 | `dlq list` | Ejecuciones que agotaron sus intentos |
 | `dlq retry ID_EJECUCION` | Las devuelve a la cola, conservando los pasos completados |
 | `dlq discard ID_EJECUCION` | Las saca de la DLQ |
+| `simular [NN] [--consola] [--port P]` | Simulador de los bots del catálogo, en `127.0.0.1:8770` o en la terminal. No usa `--root` ni `--config` |
 | `trace ID_CORRELACION` | Eventos, ejecuciones, acciones y auditoría de una cadena |
 
 ## Qué ID usar

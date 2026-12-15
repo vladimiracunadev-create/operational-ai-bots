@@ -4,7 +4,7 @@
 
 ![Vigilante de archivos: cómo funciona](../../docs/assets/bot-07-archivos.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
@@ -92,6 +92,16 @@ En `lab-data/artifacts/` aparece `*-cambios-en-contratos.json` con `"modified_fi
 - Encadena el evento con el [notificador (10)](../10-notificador/README.md) si quieres enterarte en un chat.
 
 La instalación paso a paso (servicio, secretos, webhook, checklist) está en la [guía de producción](../../docs/produccion.md).
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- Los nombres de archivo quedan en la auditoría: pueden revelar información.
+
+**Prohibido**
+
+- ⛔ Usarlo para vigilar a personas (carpetas personales de empleados, por ejemplo) sin que lo sepan y sin base legal.
 
 ## 🚧 Límites
 

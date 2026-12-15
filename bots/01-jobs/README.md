@@ -4,7 +4,7 @@
 
 ![Jobs programados y por eventos: cómo funciona](../../docs/assets/bot-01-jobs.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
@@ -86,6 +86,16 @@ Para probar la cancelación, lanza `tarea-lenta`, ejecuta `work` y desde otra te
 - Decide `misfire` por tarea: `skip` para "el informe de las 9", `fire_once` para "el cierre tiene que ocurrir sí o sí".
 
 La instalación paso a paso (servicio, secretos, webhook, checklist) está en la [guía de producción](../../docs/produccion.md).
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- La config decide qué corre: solo tú debes poder editarla.
+
+**Prohibido**
+
+- ⛔ Correr el servicio como root.
 
 ## 🚧 Límites
 

@@ -4,7 +4,7 @@
 
 ![Health check con alerta: cómo funciona](../../docs/assets/bot-02-monitoreo.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
@@ -92,6 +92,16 @@ python -m ubf --root lab-data --config bots/02-monitoreo/bots.json work
 - Alguien tiene que vigilar al vigilante: `Restart=always` en systemd como mínimo.
 
 La instalación paso a paso (servicio, secretos, webhook, checklist) está en la [guía de producción](../../docs/produccion.md).
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- La URL vigilada sale de la config, nunca de un evento.
+
+**Prohibido**
+
+- ⛔ Vigilar o sondear sistemas que no son tuyos o sin permiso.
 
 ## 🚧 Límites
 

@@ -4,7 +4,7 @@
 
 ![Notificador por webhook: cómo funciona](../../docs/assets/bot-10-notificador.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
@@ -88,6 +88,19 @@ En `lab-data/artifacts/` queda el mensaje exacto que se habría enviado:
 - Si el evento lo manda otro sistema, haz que envíe un `id` estable: el mismo `id` dos veces produce **un** aviso.
 
 La instalación paso a paso (servicio, secretos, webhook, checklist) está en la [guía de producción](../../docs/produccion.md).
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- Autorización: un *incoming webhook* creado en Slack o Discord. **La URL es la credencial**: quien la tenga puede escribir en tu canal.
+- Si se filtra, elimina ese webhook en la plataforma y crea otro.
+
+**Prohibido**
+
+- ⛔ Spam o mensajes masivos.
+- ⛔ Poner claves o datos personales dentro del mensaje.
+- ⛔ Publicar la URL en Git, en un issue o en una captura.
 
 ## 🚧 Límites
 

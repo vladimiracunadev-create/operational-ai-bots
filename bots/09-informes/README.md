@@ -4,7 +4,7 @@
 
 ![Informes desde SQLite: cómo funciona](../../docs/assets/bot-09-informes.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
@@ -91,6 +91,17 @@ En `lab-data/artifacts/` queda esto:
 - El informe contiene datos del negocio. Los permisos de `artifacts/` importan.
 
 La instalación paso a paso (servicio, secretos, webhook, checklist) está en la [guía de producción](../../docs/produccion.md).
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- La base se abre en solo lectura y con un autorizador que rechaza escrituras.
+- El informe hereda la sensibilidad de los datos.
+
+**Prohibido**
+
+- ⛔ Sacar informes con datos personales hacia quien no debe verlos.
 
 ## 🚧 Límites
 

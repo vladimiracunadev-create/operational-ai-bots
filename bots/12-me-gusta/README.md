@@ -1,14 +1,14 @@
-# 👍 Bot 12 · Me gusta (Mastodon)
+# 👍 Bot 12 · Me gusta en Mastodon
 
 [← Tipos de bot](../README.md)
 
-![Me gusta (Mastodon): cómo funciona](../../docs/assets/bot-12-me-gusta.svg)
+![Me gusta en Mastodon: cómo funciona](../../docs/assets/bot-12-me-gusta.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Uso responsable](#-uso-responsable) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Uso responsable](#-uso-responsable) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
-Quieres ver cómo funciona un bot que pulsa "me gusta" sin caer en una granja de interacciones. Este marca como favoritas, con tu cuenta y por la **API oficial de Mastodon**, las publicaciones que tú pusiste en una lista. Se usa Mastodon porque su API permite esta acción a cualquier cuenta; LinkedIn, Instagram o X prohíben o restringen automatizarla.
+Quieres ver cómo funciona un bot que pulsa "me gusta" sin caer en una granja de interacciones. Este marca como favoritas, con tu cuenta y por la **API oficial de Mastodon**, las publicaciones que tú pusiste en una lista. Para hacer lo mismo en YouTube está el [bot 14](../14-youtube/README.md).
 
 **Úsalo para**
 
@@ -99,6 +99,18 @@ La instalación paso a paso (servicio, secretos, webhook, checklist) está en la
 - Marca solo lo que de verdad elegiste.
 - No lo uses con varias cuentas ni para mover métricas: es manipulación de la plataforma.
 - Si la red social no ofrece una API para esta acción, no la automatices simulando clics.
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- Autorización: token de tu instancia con scope `write:favourites` y nada más.
+- Se revoca en *Preferencias → Desarrollo*.
+
+**Prohibido**
+
+- ⛔ Inflar métricas, granjas de favoritos o varias cuentas coordinadas.
+- ⛔ Saltarse las reglas de tu instancia.
 
 ## 🚧 Límites
 

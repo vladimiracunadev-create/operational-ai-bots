@@ -4,7 +4,7 @@
 
 ![Vigilante de un valor en una API: cómo funciona](../../docs/assets/bot-08-valor-api.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
@@ -99,6 +99,16 @@ Repite `run` y `work`: aparece `*-oferta.json`. Repite otra vez: no hay un segun
 - Vigila la DLQ: el día que la API cambie de formato, lo vas a saber por ahí.
 
 La instalación paso a paso (servicio, secretos, webhook, checklist) está en la [guía de producción](../../docs/produccion.md).
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- La URL sale de la config y no se siguen redirecciones.
+
+**Prohibido**
+
+- ⛔ Saltarse la cuota o los términos de la API consultada.
 
 ## 🚧 Límites
 

@@ -4,7 +4,7 @@
 
 ![Backup verificado: cómo funciona](../../docs/assets/bot-04-backup.svg)
 
-**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Límites](#-límites)
+**Contenido:** [Qué resuelve](#-qué-resuelve) · [Qué lo activa](#-qué-lo-activa) · [Cómo funciona](#-cómo-funciona) · [Configuración](#️-configuración) · [Laboratorio](#-laboratorio) · [En producción](#-en-producción) · [Seguridad y prohibiciones](#-seguridad-y-prohibiciones) · [Límites](#-límites)
 
 ## 🎯 Qué resuelve
 
@@ -81,6 +81,16 @@ En `lab-data/artifacts/` aparece un `.zip`. El resultado de la acción (visible 
 - Una vez al mes, descomprime uno en una carpeta aparte y ábrelo.
 
 La instalación paso a paso (servicio, secretos, webhook, checklist) está en la [guía de producción](../../docs/produccion.md).
+
+## 🔒 Seguridad y prohibiciones
+
+**Seguridad y autorización**
+
+- El ZIP no va cifrado y contiene todo lo que había en la carpeta, incluidas claves si las hubiera.
+
+**Prohibido**
+
+- ⛔ Dejar respaldos en carpetas públicas o sincronizadas con terceros sin cifrar.
 
 ## 🚧 Límites
 

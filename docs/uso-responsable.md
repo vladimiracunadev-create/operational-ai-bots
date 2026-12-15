@@ -6,6 +6,8 @@ La misma pieza de código que publica tu artículo puede llenar una red de spam,
 
 Este repositorio es un laboratorio para aprender y para automatizar lo propio. Quien configura y enciende un bot es responsable de lo que haga.
 
+El detalle de cada plataforma (cómo se autoriza, qué está prohibido y cómo se revoca un token) está en [Redes y canales](redes.md).
+
 ## Cinco preguntas antes de encender uno
 
 1. **¿La cuenta, el sitio o los datos son míos**, o tengo permiso por escrito?
@@ -19,7 +21,9 @@ Este repositorio es un laboratorio para aprender y para automatizar lo propio. Q
 | Bot | ✅ Uso legítimo | ⛔ Mal uso |
 |---|---|---|
 | [LinkedIn](../bots/11-linkedin/README.md) | Publicar un texto tuyo en tu perfil | Spam, publicaciones en serie, cuentas ajenas o falsas |
-| [Me gusta](../bots/12-me-gusta/README.md) | Marcar publicaciones que leíste y elegiste | Inflar métricas, granjas de likes, campañas coordinadas |
+| [Me gusta en Mastodon](../bots/12-me-gusta/README.md) | Marcar publicaciones que leíste y elegiste | Inflar métricas, granjas de likes, campañas coordinadas |
+| [Me gusta en YouTube](../bots/14-youtube/README.md) | Videos que viste, lanzado por ti | Automatizarlo por horario, intercambios de likes |
+| [WhatsApp](../bots/15-whatsapp/README.md) | Avisos a quien aceptó recibirlos | Difusión, escribir sin consentimiento, clientes no oficiales |
 | [Visitas web](../bots/13-visitas-web/README.md) | Revisar que tus páginas abran | Tráfico falso, fraude publicitario, saturar un sitio |
 | [Notificador](../bots/10-notificador/README.md) | Avisos a tu equipo | Mensajes masivos no solicitados |
 | [Valor en una API](../bots/08-valor-api/README.md) | Consultar con una frecuencia razonable | Martillar una API o saltarse su cuota |
@@ -29,11 +33,12 @@ Este repositorio es un laboratorio para aprender y para automatizar lo propio. Q
 
 | Freno | Dónde |
 |---|---|
-| Simulación por defecto (`dry_run: true`) | LinkedIn, me gusta, notificador |
-| Tope por 24 horas, con un máximo que la config no puede superar | LinkedIn (5), me gusta (30) |
-| Registro de lo ya hecho, para no repetir | LinkedIn, me gusta |
-| Qué se publica o se marca sale de la config, no de un evento externo | LinkedIn, me gusta |
-| Solo APIs oficiales; no se simulan clics en un navegador | LinkedIn, me gusta |
+| Simulación por defecto (`dry_run: true`) | LinkedIn, Mastodon, YouTube, WhatsApp, notificador |
+| Tope por 24 horas, con un máximo que la config no puede superar | LinkedIn (5), Mastodon (30), YouTube (30), WhatsApp (100) |
+| Registro de lo ya hecho, para no repetir | LinkedIn, Mastodon, YouTube, WhatsApp |
+| Activación solo manual, exigida por el motor | YouTube |
+| Qué se publica o se marca sale de la config, no de un evento externo | LinkedIn, Mastodon, YouTube |
+| Solo APIs oficiales; no se simulan clics en un navegador | LinkedIn, Mastodon, YouTube, WhatsApp |
 | `robots.txt`, pausa mínima, máximo 20 páginas e identificación como bot | Visitas web |
 | IA local restringida a `127.0.0.1` | IA local |
 | Secretos solo por variables de entorno `UBF_*` | Todos los que usan claves o tokens |

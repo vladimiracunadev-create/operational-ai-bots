@@ -2,6 +2,19 @@
 
 [← README](README.md)
 
+## Versión 0.5.0
+
+Entorno local: Linux (Chromebook), Python 3.13.5. 110 pruebas exitosas.
+
+| Qué | Cómo se comprobó |
+|---|---|
+| YouTube y WhatsApp | Laboratorio real por CLI **en simulación** (`dry_run`); las llamadas, con tests sobre respuestas simuladas según la documentación oficial |
+| Simulador | Los 15 escenarios corren sin errores, por test y por CLI; la interfaz se probó en un navegador |
+| Landing | Revisada en un navegador a 1280 y 375 px de ancho |
+| Costos | Leídos de las páginas oficiales el 15 de diciembre de 2026; las tarifas por mensaje de WhatsApp no se incluyen |
+
+**No se probó** contra YouTube ni WhatsApp reales, ni contra los demás servicios externos. El simulador no sustituye esa prueba: sus servicios son falsos.
+
 ## Versión 0.4.0
 
 Entorno local: Linux (Chromebook), Python 3.13.5. 96 pruebas exitosas.
