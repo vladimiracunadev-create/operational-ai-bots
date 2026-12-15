@@ -1,5 +1,5 @@
 [project]
-name = "universal-bot-framework"
+name = "operational-ai-bots"
 version = "0.3.0"
 description = "Runtime local de bots, jobs, eventos y acciones auditables"
 requires-python = ">=3.11"

@@ -71,7 +71,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def http_check(action, beat):
     opener = urllib.request.build_opener(_NoRedirect)
-    request = urllib.request.Request(action['url'], headers={'User-Agent': 'universal-bot-framework'})
+    request = urllib.request.Request(action['url'], headers={'User-Agent': 'operational-ai-bots'})
     started, status, error = time.monotonic(), None, None
     try:
         with opener.open(request, timeout=action.get('request_timeout', 10)) as response:

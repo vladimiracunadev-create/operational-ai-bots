@@ -1,0 +1,5 @@
+[
+  {"id":"monitor-web","triggers":[{"type":"interval","seconds":60},{"type":"manual"}],"actions":[{"type":"http_check","url":"http://127.0.0.1:9123/","request_timeout":5,"emit_down":"service.down","emit_up":"service.up"}]},
+  {"id":"alerta-caida","triggers":[{"type":"event","event":"service.down"}],"actions":[{"type":"write_json","name":"alerta-caida"}]},
+  {"id":"aviso-recuperacion","triggers":[{"type":"event","event":"service.up"}],"actions":[{"type":"write_json","name":"aviso-recuperacion"}]}
+]

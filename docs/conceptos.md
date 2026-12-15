@@ -52,7 +52,7 @@ La regla de diseño: **el bot mantiene el control.** Decide cuándo se llama a l
 | Pieza | Estado |
 |---|---|
 | Bots programados, por eventos y manuales | ✅ Disponible |
-| Monitoreo, ETL y backup | ✅ Disponible, ver [catálogo](bots/README.md) |
+| Monitoreo, ETL y backup | ✅ Disponible, ver [tipos de bot](../bots/README.md) |
 | Reintentos, timeouts, DLQ y auditoría | ✅ Disponible |
 | Acción que llama a un motor de IA (local o por API) | 🔭 Diseño, **no implementada** |
 | Acción que delega en un agente con skills | 🔭 Diseño, **no implementada** |

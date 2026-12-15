@@ -1,0 +1,3 @@
+[
+  {"id":"etl-ventas","triggers":[{"type":"manual"}],"timeout_seconds":300,"actions":[{"type":"csv_to_sqlite","name":"ventas","source":"ventas.csv","table":"ventas","columns":{"producto":"text","cantidad":"int","precio":"float"}}]}
+]

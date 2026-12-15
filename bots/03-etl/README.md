@@ -1,6 +1,6 @@
 # 🔄 CSV a SQLite con validación
 
-[← Catálogo](README.md)
+[← Tipos de bot](../README.md)
 
 Lee un CSV UTF-8 con encabezado, valida cada fila contra los tipos declarados y genera una base SQLite nueva. Las filas inválidas se cuentan y se reportan con su línea, sin detener la carga.
 
@@ -17,10 +17,10 @@ Lee un CSV UTF-8 con encabezado, valida cada fila contra los tipos declarados y 
 ## 🧪 Laboratorio
 
 ```sh
-python -m ubf --root lab-data --config examples/bots-v03.json init
-cp examples/data/ventas.csv lab-data/data/
-python -m ubf --root lab-data --config examples/bots-v03.json run etl-ventas
-python -m ubf --root lab-data --config examples/bots-v03.json work
+python -m ubf --root lab-data --config bots/03-etl/bots.json init
+cp bots/03-etl/ventas.csv lab-data/data/
+python -m ubf --root lab-data --config bots/03-etl/bots.json run etl-ventas
+python -m ubf --root lab-data --config bots/03-etl/bots.json work
 ```
 
 El CSV de ejemplo tiene cuatro filas y una mala a propósito (`té,muchos,900`). En `lab-data/artifacts/` queda un `.sqlite` con tres filas. Con `trace` y el `event_id` que imprimió `run`, verás `loaded: 3`, `rejected: 1` y la línea del error.

@@ -2,7 +2,7 @@
 
 ## Alcance
 
-Universal Bot Framework 0.3.x es un proyecto de laboratorio para uso local. No ha pasado una auditoría de seguridad.
+Operational AI Bots 0.3.x es un proyecto de laboratorio para uso local. No ha pasado una auditoría de seguridad.
 
 ## Modelo actual
 

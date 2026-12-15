@@ -1,5 +1,10 @@
 # Changelog
 
+## Sin publicar
+- El repositorio pasa a llamarse `operational-ai-bots` (antes `universal-bot-framework`). El comando sigue siendo `ubf`.
+- Bots reorganizados por tipo en `bots/01-jobs` a `bots/04-backup`; los ejemplos de `examples/bots-v0*.json` se movieron ahí.
+- Nueva página de conceptos: bot, agente, skill y plugin.
+
 ## 0.3.0
 - Catálogo de bots: `http_check` (alerta por cambio de estado), `csv_to_sqlite` (validación y reporte de filas) y `backup` (ZIP verificado por SHA-256).
 - Fichas con laboratorio reproducible en `docs/bots/` y ejemplos en `examples/bots-v03.json`.

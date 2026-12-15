@@ -1,6 +1,6 @@
 # 📡 Health check con alerta
 
-[← Catálogo](README.md)
+[← Tipos de bot](../README.md)
 
 Consulta una URL y emite un evento **solo cuando cambia el estado**: `emit_down` al caer (o si la primera observación ya es una caída) y `emit_up` al recuperarse.
 
@@ -26,8 +26,8 @@ python -m http.server 9123 --bind 127.0.0.1
 En otra, consúltalo:
 
 ```sh
-python -m ubf --root lab-data --config examples/bots-v03.json run monitor-web
-python -m ubf --root lab-data --config examples/bots-v03.json work
+python -m ubf --root lab-data --config bots/02-monitoreo/bots.json run monitor-web
+python -m ubf --root lab-data --config bots/02-monitoreo/bots.json work
 ```
 
 1. Con el servicio arriba no se genera nada en `lab-data/artifacts/`.

@@ -56,11 +56,11 @@ python -m ubf status
 
 ## Cron, timeouts y DLQ
 
-[`examples/bots-v02.json`](examples/bots-v02.json) trae tres bots para probarlos:
+[`bots/01-jobs/bots.json`](bots/01-jobs/bots.json) trae tres bots para probarlos:
 
 ```sh
-python -m ubf --config examples/bots-v02.json run tarea-lenta
-python -m ubf --config examples/bots-v02.json work
+python -m ubf --config bots/01-jobs/bots.json run tarea-lenta
+python -m ubf --config bots/01-jobs/bots.json work
 ```
 
 Mientras corre (30 segundos), desde otra terminal obtén su `id` con `status` y ejecuta `cancel ID_EJECUCION`.
@@ -85,9 +85,9 @@ python -m ubf dlq retry ID_EJECUCION
 python -m ubf dlq discard ID_EJECUCION
 ```
 
-## Bots del catálogo
+## Tipos de bot
 
-Monitoreo, ETL y backup tienen cada uno su ficha y un laboratorio paso a paso en el [catálogo de bots](docs/bots/README.md).
+Jobs, monitoreo, ETL y backup tienen cada uno su carpeta y un laboratorio paso a paso en [bots/](bots/README.md).
 
 ## Webhook local
 

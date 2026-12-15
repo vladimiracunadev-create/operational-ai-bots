@@ -1,13 +1,13 @@
 <div align="center">
 
-# 🤖 Universal Bot Framework
+# 🤖 Operational AI Bots
 
 ### Laboratorio de bots de amplio rango: jobs, eventos y acciones en tu propio equipo, con cada paso auditable
 
 Un solo motor para construir, ejecutar y estudiar distintos tipos de bot: programados, reactivos y operados a mano. Bots declarados en JSON, cola persistente en SQLite
-y trazabilidad de punta a punta. **Sin IA, sin Internet, sin Docker y sin servicios de pago.**
+y trazabilidad de punta a punta. **Funciona sin IA, sin Internet, sin Docker y sin servicios de pago; la IA entrará como un paso opcional.**
 
-[![CI](https://github.com/vladimiracunadev-create/universal-bot-framework/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vladimiracunadev-create/universal-bot-framework/actions/workflows/ci.yml)
+[![CI](https://github.com/vladimiracunadev-create/operational-ai-bots/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vladimiracunadev-create/operational-ai-bots/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.3.0-8957e5?logo=github)](CHANGELOG.md)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white)](pyproject.toml)
@@ -15,7 +15,7 @@ y trazabilidad de punta a punta. **Sin IA, sin Internet, sin Docker y sin servic
 [![Madurez](https://img.shields.io/badge/madurez-laboratorio-bf8700)](ROADMAP.md)
 [![Made in Chile](https://img.shields.io/badge/made_in-Chile-d52b1e)](https://github.com/vladimiracunadev-create)
 
-[**🚀 Inicio rápido**](#-inicio-rápido) · [**🧭 Cómo funciona**](#-cómo-funciona) · [**🧰 Catálogo de bots**](docs/bots/README.md) · [**📦 Qué incluye**](#-qué-incluye) · [**⚠️ Límites**](#️-límites-honestos) · [**📖 Documentación**](#-documentación) · [**🗺️ Plan**](ROADMAP.md) · [**🤝 Contribuir**](CONTRIBUTING.md)
+[**🚀 Inicio rápido**](#-inicio-rápido) · [**🧭 Cómo funciona**](#-cómo-funciona) · [**🧰 Tipos de bot**](bots/README.md) · [**📦 Qué incluye**](#-qué-incluye) · [**⚠️ Límites**](#️-límites-honestos) · [**📖 Documentación**](#-documentación) · [**🗺️ Plan**](ROADMAP.md) · [**🤝 Contribuir**](CONTRIBUTING.md)
 
 </div>
 
@@ -26,8 +26,8 @@ y trazabilidad de punta a punta. **Sin IA, sin Internet, sin Docker y sin servic
 Requiere Python 3.11+ y, de preferencia, [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash
-git clone https://github.com/vladimiracunadev-create/universal-bot-framework.git
-cd universal-bot-framework
+git clone https://github.com/vladimiracunadev-create/operational-ai-bots.git
+cd operational-ai-bots
 uv run python -m ubf init
 uv run python -m ubf demo
 ```
@@ -44,13 +44,14 @@ uv run python -m ubf demo
 
 La demo simula un pedido confirmado: registra dos eventos relacionados, activa dos bots, ejecuta cinco acciones y escribe dos archivos JSON. No envía correos ni llama servicios externos. Instalación por sistema, webhook y operación diaria: [INSTALL](INSTALL.md).
 
-## 🧰 Catálogo de bots
+## 🧰 Tipos de bot
 
 | Bot | Qué hace | Laboratorio |
 |---|---|---|
-| 📡 Monitoreo | Vigila una URL y avisa cuando cae y cuando vuelve | [Probarlo](docs/bots/monitoreo.md) |
-| 🔄 ETL | Valida un CSV, lo carga a SQLite y reporta las filas malas | [Probarlo](docs/bots/etl.md) |
-| 💾 Backup | Comprime una carpeta y verifica cada archivo por SHA-256 | [Probarlo](docs/bots/backup.md) |
+| ⏱️ Jobs | Tareas por cron, intervalo, evento o a mano, con reintentos y DLQ | [Probarlo](bots/01-jobs/README.md) |
+| 📡 Monitoreo | Vigila una URL y avisa cuando cae y cuando vuelve | [Probarlo](bots/02-monitoreo/README.md) |
+| 🔄 ETL | Valida un CSV, lo carga a SQLite y reporta las filas malas | [Probarlo](bots/03-etl/README.md) |
+| 💾 Backup | Comprime una carpeta y verifica cada archivo por SHA-256 | [Probarlo](bots/04-backup/README.md) |
 
 ## 🧩 Bot, agente, skill o plugin
 
@@ -109,7 +110,8 @@ flowchart TD
 
 ```text
 ubf/              Runtime, CLI y servidor HTTP local
-config/           Definición de bots
+bots/             Tipos de bot: cada uno con su config y su laboratorio
+config/           Bots de la demo
 examples/         Cliente de webhook y archivo de ejemplo
 integrations/     Propuestas de integración
 tests/            Pruebas con unittest

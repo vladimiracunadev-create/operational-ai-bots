@@ -1,6 +1,6 @@
 # 💾 Backup verificado
 
-[← Catálogo](README.md)
+[← Tipos de bot](../README.md)
 
 Comprime una carpeta en un ZIP, **vuelve a leer el ZIP y compara el SHA-256 de cada archivo** antes de darlo por bueno. Si algo falla o se cancela, no queda un ZIP a medias.
 
@@ -18,11 +18,11 @@ El bot de ejemplo corre todos los días a las 03:00 de `America/Santiago` mientr
 ## 🧪 Laboratorio
 
 ```sh
-python -m ubf --root lab-data --config examples/bots-v03.json init
+python -m ubf --root lab-data --config bots/04-backup/bots.json init
 mkdir lab-data/data/documentos
 echo "contenido importante" > lab-data/data/documentos/notas.txt
-python -m ubf --root lab-data --config examples/bots-v03.json run backup-documentos
-python -m ubf --root lab-data --config examples/bots-v03.json work
+python -m ubf --root lab-data --config bots/04-backup/bots.json run backup-documentos
+python -m ubf --root lab-data --config bots/04-backup/bots.json work
 ```
 
 En `lab-data/artifacts/` aparece un `.zip`. El resultado de la acción (visible con `trace`) incluye `verified: true`, la cantidad de archivos y la huella del ZIP.
