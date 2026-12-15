@@ -1,70 +1,103 @@
-# Universal Bot Framework · 0.1.0
+<div align="center">
 
-Motor local de automatización, inspirado en los Jobs de SQL Server Agent. No necesita IA, Internet, Docker ni servicios de pago. Código Python 3.11+ y SQLite; licencia MIT. Es una base funcional de laboratorio, no un servicio de producción.
+# 🤖 Universal Bot Framework
 
-## Arranque (desde la raíz extraída)
+### Automatiza jobs, eventos y acciones en tu propio equipo, con cada paso auditable
 
-```sh
+Motor local inspirado en los Jobs de SQL Server Agent: bots declarados en JSON, cola persistente en SQLite
+y trazabilidad de punta a punta. **Sin IA, sin Internet, sin Docker y sin servicios de pago.**
+
+[![CI](https://github.com/vladimiracunadev-create/universal-bot-framework/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vladimiracunadev-create/universal-bot-framework/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.1.0-8957e5?logo=github)](CHANGELOG.md)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Sin dependencias](https://img.shields.io/badge/dependencias-0-2da44e)](pyproject.toml)
+[![Madurez](https://img.shields.io/badge/madurez-laboratorio-bf8700)](ROADMAP.md)
+[![Made in Chile](https://img.shields.io/badge/made_in-Chile-d52b1e)](https://github.com/vladimiracunadev-create)
+
+[**🚀 Inicio rápido**](#-inicio-rápido) · [**🧭 Cómo funciona**](#-cómo-funciona) · [**📦 Qué incluye**](#-qué-incluye) · [**⚠️ Límites**](#️-límites-honestos) · [**📖 Documentación**](#-documentación) · [**🗺️ Plan**](ROADMAP.md) · [**🤝 Contribuir**](CONTRIBUTING.md)
+
+</div>
+
+---
+
+## 🚀 Inicio rápido
+
+Requiere Python 3.11+ y, de preferencia, [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+```bash
+git clone https://github.com/vladimiracunadev-create/universal-bot-framework.git
+cd universal-bot-framework
 uv run python -m ubf init
 uv run python -m ubf demo
-uv run python -m ubf status
-uv run python -m unittest discover -s tests -v
 ```
 
-También funciona con `python -m ubf` sin uv. En Windows puede usarse `py -3 -m ubf` si Python está instalado. En Chromebook, usar la terminal Linux. Los datos se crean en `.ubf/`; para aislar pruebas: `python -m ubf --root demo-data demo`. Las opciones globales van antes del subcomando.
+| Quiero… | Comando |
+|---|---|
+| Ver el estado de bots y ejecuciones | `uv run python -m ubf status` |
+| Lanzar un bot a mano | `uv run python -m ubf run manual-report` |
+| Seguir una cadena de eventos | `uv run python -m ubf trace ID_DE_CORRELACION` |
+| Usar el panel en `http://127.0.0.1:8765` | `uv run python -m ubf serve` |
+| Correr sin interfaz | `uv run python -m ubf daemon` |
+| Correr las pruebas | `uv run python -m unittest discover -s tests -v` |
 
-La demo simula un pedido confirmado y realmente escribe dos archivos JSON, registra dos eventos relacionados, activa dos bots y ejecuta cinco acciones. No envía correos ni llama servicios externos. Copia el `correlation_id` de la salida para ver la cadena:
+La demo simula un pedido confirmado: registra dos eventos relacionados, activa dos bots, ejecuta cinco acciones y escribe dos archivos JSON. No envía correos ni llama servicios externos. Instalación por sistema, webhook y operación diaria: [INSTALL](INSTALL.md).
 
-```sh
-python -m ubf trace ID_DE_CORRELACION
+## 🧭 Cómo funciona
+
+```mermaid
+flowchart TD
+  A[⌨️ CLI · 🌐 webhook · 📄 archivo · ⏱️ intervalo] --> B[Captura y validación]
+  B --> C[(Eventos en SQLite)]
+  C --> D[Reglas y filtros]
+  D --> E[(Cola de ejecuciones)]
+  E --> F[⚙️ Worker]
+  F --> G[Acción permitida]
+  G --> H[(Checkpoint y auditoría)]
+  G --> I[📦 Artefacto JSON]
+  G --> J[🔁 Evento derivado]
+  J --> B
 ```
 
-## Ejecución continua y panel
+- **Declarativo:** los bots se definen en [`config/bots.json`](config/bots.json). No se ejecuta código ni comandos recibidos.
+- **Persistente:** cola y estado en SQLite, reintentos, recuperación de lease vencido y checkpoints por acción.
+- **Trazable:** cada evento lleva correlación y padre causal, con límite de profundidad para cortar ciclos.
 
-```sh
-python -m ubf serve
+## 📦 Qué incluye
+
+| Área | Implementado |
+|---|---|
+| Disparadores | Manual, intervalos, eventos por CLI o webhook local, archivos JSON |
+| Filtros | Igualdad exacta de campos de primer nivel |
+| Acciones | `log`, `write_json`, `emit` con campos heredados |
+| Control | Pausar, reactivar, cancelar en cola, deduplicación por ID de evento |
+| Interfaces | CLI operativa y panel web de solo lectura |
+
+## ⚠️ Límites honestos
+
+- **Es una base de laboratorio**, no un servicio de producción ni de alta disponibilidad.
+- **No tiene conectores reales** de SQL Server, correo, redes sociales, IA ni RPA. Tampoco cron calendario ni editor gráfico.
+- **No promete exactamente una vez** para efectos externos.
+- **El panel y `/api/status` no piden autenticación.** Es para loopback; no lo expongas a una red.
+- **Los payloads se guardan sin cifrar** y no hay retención automática. Usa solo datos de prueba.
+- **Probado en Linux.** Windows, macOS y ChromeOS son metas de diseño; ver [VALIDACION](VALIDACION.md).
+
+## 🗂️ Estructura
+
+```text
+ubf/              Runtime, CLI y servidor HTTP local
+config/           Definición de bots
+examples/         Cliente de webhook y archivo de ejemplo
+integrations/     Propuesta de integración con SQL Server
+tests/            Pruebas con unittest
+docs/             Arquitectura e índice de documentación
+learning-path/    Ruta de aprendizaje y ampliaciones
 ```
 
-Abrir http://127.0.0.1:8765 desde el equipo local. El servidor ejecuta el scheduler, escanea archivos y consume la cola periódicamente; el panel es de solo lectura. Alternativa sin interfaz: `python -m ubf daemon`. Detener con Ctrl+C. No instalar como servicio automáticamente. Si la máquina está apagada o el proceso no se ejecuta, no hay captura continua; al regresar, se consolida un disparo por intervalo vencido.
+## 📖 Documentación
 
-En otra terminal:
+[**Índice**](docs/README.md) · [Instalación y uso](INSTALL.md) · [Arquitectura](docs/architecture.md) · [SQL Server: propuesta](integrations/sql-server/README.md) · [Ruta de aprendizaje](learning-path/README.md) · [Validación](VALIDACION.md) · [Cambios](CHANGELOG.md) · [Plan](ROADMAP.md) · [Seguridad](SECURITY.md) · [Soporte](SUPPORT.md) · [Prompt maestro](PROMPT_MAESTRO.md)
 
-```sh
-python -m ubf run manual-report
-python -m ubf emit order.created --payload '{"order_id":"O-42","status":"confirmed","amount":15000}' --id order-42
-python -m ubf disable heartbeat
-python -m ubf enable heartbeat
-python -m ubf status
-```
+## 📄 Licencia
 
-Sin daemon ni serve, usar `python -m ubf tick` después de enviar eventos (o `work` para ejecutar solo la cola). Para capturar un archivo, copiar `examples/inbox-sample.json` a `.ubf/inbox/` y ejecutar `tick`. El archivo original se conserva; se deduplica por nombre y SHA-256. Los productores deben escribir a un temporal y renombrarlo al terminar. Para cancelar un job en cola: `python -m ubf cancel ID_EJECUCION`. Pausar evita nuevos disparos y el consumo de trabajos en cola; no interrumpe una acción en curso ni reproduce eventos recibidos durante la pausa.
-
-## Webhook real (solo loopback)
-
-En Bash, macOS o Linux:
-
-```sh
-export UBF_WEBHOOK_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-python -m ubf serve
-```
-
-En PowerShell: `$env:UBF_WEBHOOK_TOKEN = [guid]::NewGuid().ToString('N')` y después `python -m ubf serve`. Usa el mismo token en el cliente. No guardar secretos en Git. Sin token, el POST queda deshabilitado. En una segunda terminal, cargar el token correspondiente y usar el ejemplo `python examples/send_event.py`. El panel y `/api/status` son de lectura local sin autenticación; `/api/trace` y `/api/events` requieren token. No publicar el servidor ni usar datos sensibles en un equipo compartido.
-
-## Qué está implementado
-
-- Definiciones JSON validadas, filtros exactos de campos, activación manual, intervalos, eventos CLI/webhook y archivos JSON.
-- Cola y estado persistente SQLite, control de bots, cancelación en cola, reintentos, recuperación de lease vencido, checkpoints por acción, deduplicación por ID de evento.
-- Acciones permitidas: log, escribir JSON en artifacts, emitir evento con campos heredados. Correlación y padre causal, límite de profundidad; auditoría de captura, ejecución y errores.
-- Panel web de lectura y CLI operativa. Ejemplos y pruebas automatizadas. 
-
-## Qué NO está implementado
-
-Conectores reales SQL Server, redes sociales, correo, IA, RPA, cron calendario, GUI de edición, servicios cloud, gestión de usuarios, ejecución distribuida, almacenamiento cifrado, observabilidad externa, retención automática y alta disponibilidad. El diseño incluye rutas de integración, no simula que estén disponibles. No existe ejecución arbitraria de comandos o código recibido. La persistencia es local; no promete exactamente una vez para efectos externos. El runtime debe correr bajo una cuenta dedicada y un directorio de confianza. Los payloads quedan almacenados; usar solo datos de prueba. No hay envío externo de notificaciones.
-
-## Documentación
-
-- [Diseño, eventos y contratos](docs/architecture.md)
-- [Integración SQL Server: propuesta](integrations/sql-server/README.md)
-- [Ruta de aprendizaje y ampliaciones](learning-path/README.md)
-- [Prompt maestro](PROMPT_MAESTRO.md)
-- [Resultados de validación](VALIDACION.md)
+[MIT](LICENSE).

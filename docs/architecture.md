@@ -1,4 +1,6 @@
-# Arquitectura y modelo operativo
+# 🏗️ Arquitectura y modelo operativo
+
+[← Índice](README.md)
 
 | Entidad | Responsabilidad |
 |---|---|

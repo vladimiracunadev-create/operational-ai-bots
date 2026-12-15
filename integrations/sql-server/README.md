@@ -1,4 +1,6 @@
-# Integración SQL Server (diseño, no conector ejecutado)
+# 🗄️ Integración SQL Server (diseño, no conector ejecutado)
+
+[← README](../../README.md)
 
 SQL Server Agent es un administrador de trabajos. Un Job Step podría ejecutar un procedimiento que inserta un evento en una tabla outbox y un proceso puente externo podría consumir esa tabla y llamar al webhook local. No guardar secretos en T-SQL ni ejecutar comandos de shell desde la base. El proyecto no necesita una instancia de SQL Server.
 

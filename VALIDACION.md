@@ -1,4 +1,6 @@
-# Validación de la versión 0.1.0
+# 🧪 Validación de la versión 0.1.0
+
+[← README](README.md)
 
 Entorno efectivo: Linux, Python 3.13.5, SQLite de la biblioteca estándar. Se ejecutó `python -m unittest discover -s tests -v`: 10 pruebas exitosas (cadena causal, propagación de campos, deduplicación y filtros, pausa/cancelación, persistencia de intervalos, captura de archivos, reintentos y checkpoints, recuperación de lease, validación y límite causal).
 

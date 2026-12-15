@@ -1,4 +1,6 @@
-# Ruta de formación propuesta (no son clases completas todavía)
+# 🎓 Ruta de formación propuesta (no son clases completas todavía)
+
+[← README](../README.md)
 
 Cada bloque debe evolucionar a clases teórico-prácticas con glosario simple/formal, código comentado, diagramas SVG, ejercicios, pruebas y criterios de aprobación. No confundir los bloques con implementaciones existentes.
 
