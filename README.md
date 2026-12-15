@@ -9,13 +9,13 @@ y trazabilidad de punta a punta. **Sin IA, sin Internet, sin Docker y sin servic
 
 [![CI](https://github.com/vladimiracunadev-create/universal-bot-framework/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vladimiracunadev-create/universal-bot-framework/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.0-8957e5?logo=github)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.0-8957e5?logo=github)](CHANGELOG.md)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Sin dependencias](https://img.shields.io/badge/dependencias-0-2da44e)](pyproject.toml)
 [![Madurez](https://img.shields.io/badge/madurez-laboratorio-bf8700)](ROADMAP.md)
 [![Made in Chile](https://img.shields.io/badge/made_in-Chile-d52b1e)](https://github.com/vladimiracunadev-create)
 
-[**🚀 Inicio rápido**](#-inicio-rápido) · [**🧭 Cómo funciona**](#-cómo-funciona) · [**📦 Qué incluye**](#-qué-incluye) · [**⚠️ Límites**](#️-límites-honestos) · [**📖 Documentación**](#-documentación) · [**🗺️ Plan**](ROADMAP.md) · [**🤝 Contribuir**](CONTRIBUTING.md)
+[**🚀 Inicio rápido**](#-inicio-rápido) · [**🧭 Cómo funciona**](#-cómo-funciona) · [**🧰 Catálogo de bots**](docs/bots/README.md) · [**📦 Qué incluye**](#-qué-incluye) · [**⚠️ Límites**](#️-límites-honestos) · [**📖 Documentación**](#-documentación) · [**🗺️ Plan**](ROADMAP.md) · [**🤝 Contribuir**](CONTRIBUTING.md)
 
 </div>
 
@@ -44,6 +44,14 @@ uv run python -m ubf demo
 
 La demo simula un pedido confirmado: registra dos eventos relacionados, activa dos bots, ejecuta cinco acciones y escribe dos archivos JSON. No envía correos ni llama servicios externos. Instalación por sistema, webhook y operación diaria: [INSTALL](INSTALL.md).
 
+## 🧰 Catálogo de bots
+
+| Bot | Qué hace | Laboratorio |
+|---|---|---|
+| 📡 Monitoreo | Vigila una URL y avisa cuando cae y cuando vuelve | [Probarlo](docs/bots/monitoreo.md) |
+| 🔄 ETL | Valida un CSV, lo carga a SQLite y reporta las filas malas | [Probarlo](docs/bots/etl.md) |
+| 💾 Backup | Comprime una carpeta y verifica cada archivo por SHA-256 | [Probarlo](docs/bots/backup.md) |
+
 ## 🧭 Cómo funciona
 
 ```mermaid
@@ -71,7 +79,7 @@ flowchart TD
 |---|---|
 | Disparadores | Manual, intervalos, cron con zona horaria y política de misfire, eventos por CLI o webhook local, archivos JSON |
 | Filtros | Igualdad exacta de campos de primer nivel |
-| Acciones | `log`, `write_json`, `emit` con campos heredados, `wait` cooperativa |
+| Acciones | `log`, `write_json`, `emit` con campos heredados, `wait` cooperativa, `http_check`, `csv_to_sqlite`, `backup` |
 | Resiliencia | Reintentos con backoff y jitter, timeouts, heartbeat de lease, DLQ |
 | Control | Pausar, reactivar, cancelar en cola o en curso, deduplicación por ID de evento |
 | Interfaces | CLI operativa y panel web de solo lectura |

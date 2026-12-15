@@ -46,6 +46,10 @@ flowchart TD
 - **DLQ:** son las ejecuciones en `failed`. `dlq retry` las devuelve a `queued` conservando sus checkpoints; `dlq discard` las pasa a `discarded`.
 - **Compatibilidad:** una base creada con 0.1 se migra al abrirla (columna `cancel_requested`) y las definiciones 0.1 conservan su comportamiento.
 
+## Acciones del catálogo (0.3)
+
+`http_check`, `csv_to_sqlite` y `backup` viven en `ubf/actions.py`. Su parte larga corre fuera de la transacción SQLite, con heartbeat; el resultado, el checkpoint y el posible evento derivado se confirman después en una sola transacción. Si el proceso muere entre medio, el reintento repite la acción: los artefactos tienen nombre estable y se publican con reemplazo atómico, y una consulta HTTP puede repetirse. El último estado de cada URL se guarda en la tabla `checks`.
+
 ## Extensión prevista
 
 Separar interfaces Source, Trigger, Action, Scheduler, Worker, EventStore, JobStore, Policy y Observer cuando existan varios casos reales. Plugin = integración instalable con contrato; skill = procedimiento reutilizable; bot = automatización; agente = selección de acciones según objetivos; harness = límites, herramientas, permisos y evaluación. Ninguno debe saltarse políticas ni acceder directamente a datos de otros bots. Integraciones futuras con MCP, n8n, Ollama, sistemas de colas y schedulers deberán ser opcionales.

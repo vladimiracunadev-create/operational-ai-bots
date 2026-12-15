@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+- Catálogo de bots: `http_check` (alerta por cambio de estado), `csv_to_sqlite` (validación y reporte de filas) y `backup` (ZIP verificado por SHA-256).
+- Fichas con laboratorio reproducible en `docs/bots/` y ejemplos en `examples/bots-v03.json`.
+- Nueva carpeta `<root>/data/` para los orígenes de las acciones.
+- 51 pruebas.
+
 ## 0.2.0
 - Disparador `cron` de 5 campos con zona horaria y política de misfire (`fire_once` o `skip`).
 - `timeout_seconds` por intento, heartbeat de lease y cancelación de ejecuciones en curso.

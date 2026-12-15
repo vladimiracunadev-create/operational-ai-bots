@@ -85,6 +85,10 @@ python -m ubf dlq retry ID_EJECUCION
 python -m ubf dlq discard ID_EJECUCION
 ```
 
+## Bots del catálogo
+
+Monitoreo, ETL y backup tienen cada uno su ficha y un laboratorio paso a paso en el [catálogo de bots](docs/bots/README.md).
+
 ## Webhook local
 
 Sin token, el POST queda deshabilitado.

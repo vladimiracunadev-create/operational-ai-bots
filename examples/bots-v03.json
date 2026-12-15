@@ -1,0 +1,7 @@
+[
+  {"id":"monitor-web","triggers":[{"type":"interval","seconds":60},{"type":"manual"}],"actions":[{"type":"http_check","url":"http://127.0.0.1:9123/","request_timeout":5,"emit_down":"service.down","emit_up":"service.up"}]},
+  {"id":"alerta-caida","triggers":[{"type":"event","event":"service.down"}],"actions":[{"type":"write_json","name":"alerta-caida"}]},
+  {"id":"aviso-recuperacion","triggers":[{"type":"event","event":"service.up"}],"actions":[{"type":"write_json","name":"aviso-recuperacion"}]},
+  {"id":"etl-ventas","triggers":[{"type":"manual"}],"timeout_seconds":300,"actions":[{"type":"csv_to_sqlite","name":"ventas","source":"ventas.csv","table":"ventas","columns":{"producto":"text","cantidad":"int","precio":"float"}}]},
+  {"id":"backup-documentos","triggers":[{"type":"cron","expr":"0 3 * * *","timezone":"America/Santiago"},{"type":"manual"}],"timeout_seconds":1800,"actions":[{"type":"backup","name":"documentos","source":"documentos"}]}
+]

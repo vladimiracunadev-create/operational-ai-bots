@@ -2,7 +2,7 @@
 
 ## Alcance
 
-Universal Bot Framework 0.2.x es un proyecto de laboratorio para uso local. No ha pasado una auditoría de seguridad.
+Universal Bot Framework 0.3.x es un proyecto de laboratorio para uso local. No ha pasado una auditoría de seguridad.
 
 ## Modelo actual
 
@@ -10,7 +10,7 @@ Universal Bot Framework 0.2.x es un proyecto de laboratorio para uso local. No h
 - El panel y `/api/status` son de lectura **sin autenticación**.
 - `/api/trace` y `/api/events` requieren `Authorization: Bearer <token>`, con el token definido en `UBF_WEBHOOK_TOKEN`.
 - Los payloads se almacenan sin cifrar en SQLite. Usa solo datos de prueba.
-- El directorio de trabajo debe ser de confianza.
+- El directorio de trabajo y el archivo de configuración deben ser de confianza: la configuración decide qué URLs se consultan y qué carpetas de `data/` se leen.
 
 ## Reportar una vulnerabilidad
 

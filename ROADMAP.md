@@ -11,9 +11,12 @@
 - Timeouts, heartbeat y cancelación cooperativa.
 - Reintentos con backoff y jitter, y cola de fallidos (DLQ).
 
+## ✅ Disponible en 0.3.0
+
+- Catálogo de bots: monitoreo, ETL y backup, con fichas y laboratorios.
+
 ## 🧭 Siguiente
 
-- [ ] **0.3** Catálogo de bots: monitoreo, ETL y backup
 - [ ] **0.4** Manager con autenticación y conectores externos
 
 ## 🔭 Por explorar (no implementado)

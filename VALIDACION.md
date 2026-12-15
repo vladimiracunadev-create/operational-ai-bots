@@ -2,6 +2,12 @@
 
 [← README](README.md)
 
+## Versión 0.3.0
+
+Entorno local: Linux (Chromebook), Python 3.13.5. 51 pruebas exitosas. Por CLI se comprobó: un servidor local arriba, caído, aún caído y recuperado (una alerta y un aviso, sin repetir); el CSV de ejemplo con 3 filas cargadas y 1 rechazada; y un backup cuyo ZIP pasó `python -m zipfile -t`.
+
+No se probó contra servicios de Internet, con archivos de varios GB, ni en Windows o macOS.
+
 ## Versión 0.2.0
 
 Entorno local: Linux (Chromebook), Python 3.13.5. `python -m unittest discover -s tests -v`: 37 pruebas exitosas, incluidas cron con cambio de hora en America/Santiago, un proceso terminado con `os._exit` tras tomar un job, tres workers sobre la misma base y la apertura de una base con el esquema 0.1.

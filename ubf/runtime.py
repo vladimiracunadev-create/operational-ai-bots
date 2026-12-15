@@ -12,6 +12,7 @@ import uuid
 from pathlib import Path
 from contextlib import contextmanager
 
+from . import actions as catalog
 from .cron import Cron
 
 IDENT = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$")
@@ -19,6 +20,7 @@ MAX_DEPTH = 8
 MAX_PAYLOAD = 65536
 LEASE_SECONDS = 60
 HEARTBEAT_SLICE = 0.5
+CATALOG = ('http_check', 'csv_to_sqlite', 'backup')
 
 class Cancelled(Exception):
     """El operador pidió cancelar la ejecución."""
@@ -84,6 +86,7 @@ def load_bots(path):
                 if not isinstance(a['message'], str) or len(a['message'])>1000: raise ValueError("Mensaje inválido")
             elif a['type']=='wait':
                 if not number(a['seconds'],0,3600): raise ValueError("Espera inválida")
+            elif a['type'] in CATALOG: catalog.validate(a, ident)
             else: raise ValueError("Acción no soportada")
         retry=bot.get('retry', {}); m=retry.get('max_attempts', 1); d=retry.get('delay_seconds', 5)
         if type(m) is not int or not 1<=m<=10 or type(d) is not int or not 1<=d<=86400: raise ValueError("Política de reintento inválida")
@@ -99,6 +102,7 @@ CREATE TABLE IF NOT EXISTS steps(run_id TEXT NOT NULL REFERENCES runs(id), idx I
 CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, ts REAL NOT NULL, run_id TEXT, event_id TEXT, kind TEXT NOT NULL, detail TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS schedules(bot_id TEXT PRIMARY KEY, seconds INTEGER NOT NULL, next_at REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS cron_schedules(bot_id TEXT PRIMARY KEY, spec TEXT NOT NULL, next_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS checks(bot_id TEXT NOT NULL, url TEXT NOT NULL, ok INTEGER NOT NULL, PRIMARY KEY(bot_id,url));
 CREATE TABLE IF NOT EXISTS controls(bot_id TEXT PRIMARY KEY, enabled INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS captured_files(path TEXT NOT NULL, digest TEXT NOT NULL, PRIMARY KEY(path,digest));
 '''
@@ -108,6 +112,7 @@ class Runtime:
         self.root=Path(root).resolve(); self.root.mkdir(parents=True,exist_ok=True)
         self.artifacts=self.root/'artifacts'; self.artifacts.mkdir(exist_ok=True)
         self.inbox=self.root/'inbox'; self.inbox.mkdir(exist_ok=True)
+        self.data=self.root/'data'; self.data.mkdir(exist_ok=True)
         self.bots=load_bots(config); self.clock=clock; self.sleep=time.sleep; self.random=random.random
         self.db=sqlite3.connect(self.root/'runtime.db',timeout=15,isolation_level=None)
         self.db.row_factory=sqlite3.Row
@@ -244,7 +249,32 @@ class Runtime:
         while (left:=end-self.clock())>0:
             self.sleep(min(left,HEARTBEAT_SLICE))
             self._heartbeat(run,deadline)
-    def _action(self,run,idx,action,event):
+    def _catalog(self,run,idx,action,deadline):
+        """Ejecuta la parte larga de una acción del catálogo, fuera de la transacción."""
+        if self.db.execute('SELECT 1 FROM steps WHERE run_id=? AND idx=?',(run['id'],idx)).fetchone(): return None
+        last=self.clock()
+        def beat():
+            nonlocal last
+            now=self.clock()
+            if now-last>=HEARTBEAT_SLICE or (deadline is not None and now>=deadline):
+                last=now; self._heartbeat(run,deadline)
+        kind=action['type']
+        if kind=='http_check': result=catalog.http_check(action,beat)
+        else: result=getattr(catalog,kind)(action,self.data,self.artifacts,f"{run['id']}-{idx}-{action['name']}",beat)
+        self._heartbeat(run,deadline)
+        return result
+    def _record_check(self,run,idx,action,event,result):
+        """Guarda el último estado y emite solo cuando cambia (o si la primera observación es una caída)."""
+        key=(run['bot_id'],action['url'])
+        row=self.db.execute('SELECT ok FROM checks WHERE bot_id=? AND url=?',key).fetchone()
+        self.db.execute('INSERT INTO checks VALUES(?,?,?) ON CONFLICT(bot_id,url) DO UPDATE SET ok=excluded.ok',(*key,int(result['ok'])))
+        changed=(not result['ok']) if row is None else bool(row[0])!=result['ok']
+        name=action.get('emit_up' if result['ok'] else 'emit_down')
+        if not changed or not name: return result
+        eid=hashlib.sha256(f"{run['id']}:{idx}".encode()).hexdigest()
+        out={'url':action['url'],'status':result['status'],'error':result['error']}
+        return {**result,'event_id':self._event(name,out,'bot',event_id=eid,parent_id=event['id'])}
+    def _action(self,run,idx,action,event,prepared=None):
         # Transacción por acción; escritura de archivo usa nombre estable y replace atómico.
         with self.tx():
             current=self.db.execute('SELECT owner,status FROM runs WHERE id=?',(run['id'],)).fetchone()
@@ -253,6 +283,8 @@ class Runtime:
             kind=action['type']
             if kind=='log': result={'message':action['message']}
             elif kind=='wait': result={'seconds':action['seconds']}
+            elif kind=='http_check': result=self._record_check(run,idx,action,event,prepared)
+            elif kind in CATALOG: result=prepared
             elif kind=='write_json':
                 name=f"{run['id']}-{idx}-{action['name']}.json"; path=self.artifacts/name; tmp=self.artifacts/(name+'.'+uid()+'.tmp')
                 tmp.write_text(dump({'run_id':run['id'],'bot':run['bot_id'],'event':event}),encoding='utf-8'); tmp.replace(path)
@@ -279,7 +311,8 @@ class Runtime:
                 for idx,a in enumerate(b['actions']):
                     self._heartbeat(run,deadline)
                     if a['type']=='wait': self._wait(run,idx,a['seconds'],deadline)
-                    self._action(run,idx,a,event)
+                    if a['type'] in CATALOG: self._action(run,idx,a,event,self._catalog(run,idx,a,deadline))
+                    else: self._action(run,idx,a,event)
                 with self.tx():
                     if self.db.execute("UPDATE runs SET status='succeeded',owner=NULL,lease_until=NULL,error=NULL,updated=? WHERE id=? AND owner=?",(self.clock(),run['id'],run['owner'])).rowcount:
                         self.audit('run.succeeded',{},run['id'],event['id'])
